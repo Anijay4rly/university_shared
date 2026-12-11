@@ -5,20 +5,20 @@
 @endphp
 
 @section('content')
-    <div class="section-header mb-8">
+    <div class="section-header">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
                 <h1 class="section-title">Create Student</h1>
                 <p class="section-subtitle">Add a new student record to the system.</p>
             </div>
-            <a href="{{ route('students.index') }}" class="inline-flex items-center gap-1.5 px-5 py-2.5 border border-[#e5e7eb] text-[#111827] text-sm font-medium rounded-lg hover:bg-[#f9fafb] transition-colors">
+            <a href="{{ route('students.index') }}" class="btn-secondary">
                 <span>←</span> Back to Students
             </a>
         </div>
     </div>
 
     @if ($errors->any())
-        <div class="mb-6 p-4 bg-[#fef2f2] border border-[#fecaca] rounded-xl text-[#991b1b] text-sm">
+        <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 text-sm">
             <ul class="list-disc list-inside space-y-1">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -27,126 +27,153 @@
         </div>
     @endif
 
-    <div class="stat-card max-w-2xl">
+    <div class="max-w-3xl">
         <form method="POST" action="{{ route('students.store') }}">
             @csrf
 
-            <div class="mb-6">
-                <label for="user_id" class="block text-sm font-medium text-[#111827] mb-2">User Account</label>
-                <select name="user_id" id="user_id" required
-                    class="w-full px-4 py-2.5 border border-[#e5e7eb] rounded-lg text-[#111827] focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb] outline-none transition-all">
-                    <option value="">Select a user</option>
-                    @foreach ($users as $user)
-                        <option value="{{ $user->id }}">{{ $user->name }} - {{ $user->email }}</option>
-                    @endforeach
-                </select>
-                @error('user_id')
-                    <p class="mt-1.5 text-xs text-[#f53003]">{{ $message }}</p>
-                @enderror
+            <div class="card-section mb-6">
+                <div class="card-section-title">
+                    <div class="card-icon bg-brand-50 text-brand-600">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a2 2 0 11-4 0 2 2 0 014 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-ink text-lg">User Account</h2>
+                        <p class="text-xs text-slate-500">Link this student to a system user.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="user_id" class="form-label">User Account</label>
+                    <select name="user_id" id="user_id" required
+                        class="form-input {{ $errors->has('user_id') ? 'border-red-400' : '' }}">
+                        <option value="">Select a user</option>
+                        @foreach ($users as $user)
+                            <option value="{{ $user->id }}">{{ $user->name }} - {{ $user->email }}</option>
+                        @endforeach
+                    </select>
+                    @error('user_id')
+                        <p class="form-error">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div class="mb-6">
-                    <label for="student_id" class="block text-sm font-medium text-[#111827] mb-2">Student ID</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="space-y-2">
+                    <label for="student_id" class="form-label">Student ID</label>
                     <input type="text" name="student_id" id="student_id" required
                         value="{{ old('student_id') }}"
-                        class="w-full px-4 py-2.5 border border-[#e5e7eb] rounded-lg text-[#111827] placeholder-[#6b7280] focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb] outline-none transition-all"
+                        class="form-input {{ $errors->has('student_id') ? 'border-red-400' : '' }}"
                         placeholder="e.g. STU2024001">
                     @error('student_id')
-                        <p class="mt-1.5 text-xs text-[#f53003]">{{ $message }}</p>
+                        <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="mb-6">
-                    <label for="course" class="block text-sm font-medium text-[#111827] mb-2">Course</label>
+                <div class="space-y-2">
+                    <label for="course" class="form-label">Course</label>
                     <input type="text" name="course" id="course" required
                         value="{{ old('course') }}"
-                        class="w-full px-4 py-2.5 border border-[#e5e7eb] rounded-lg text-[#111827] placeholder-[#6b7280] focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb] outline-none transition-all"
+                        class="form-input {{ $errors->has('course') ? 'border-red-400' : '' }}"
                         placeholder="e.g. Computer Science">
                     @error('course')
-                        <p class="mt-1.5 text-xs text-[#f53003]">{{ $message }}</p>
+                        <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="mb-6">
-                    <label for="level" class="block text-sm font-medium text-[#111827] mb-2">Level</label>
+                <div class="space-y-2">
+                    <label for="level" class="form-label">Level</label>
                     <input type="text" name="level" id="level" required
                         value="{{ old('level') }}"
-                        class="w-full px-4 py-2.5 border border-[#e5e7eb] rounded-lg text-[#111827] placeholder-[#6b7280] focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb] outline-none transition-all"
+                        class="form-input {{ $errors->has('level') ? 'border-red-400' : '' }}"
                         placeholder="e.g. 100, 200, 300">
                     @error('level')
-                        <p class="mt-1.5 text-xs text-[#f53003]">{{ $message }}</p>
+                        <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="mb-6">
-                    <label for="department" class="block text-sm font-medium text-[#111827] mb-2">Department</label>
+                <div class="space-y-2">
+                    <label for="department" class="form-label">Department</label>
                     <input type="text" name="department" id="department"
                         value="{{ old('department') }}"
-                        class="w-full px-4 py-2.5 border border-[#e5e7eb] rounded-lg text-[#111827] placeholder-[#6b7280] focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb] outline-none transition-all"
+                        class="form-input {{ $errors->has('department') ? 'border-red-400' : '' }}"
                         placeholder="e.g. Engineering">
                     @error('department')
-                        <p class="mt-1.5 text-xs text-[#f53003]">{{ $message }}</p>
+                        <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="mb-6">
-                    <label for="phone" class="block text-sm font-medium text-[#111827] mb-2">Phone</label>
+                <div class="space-y-2">
+                    <label for="phone" class="form-label">Phone</label>
                     <input type="text" name="phone" id="phone"
                         value="{{ old('phone') }}"
-                        class="w-full px-4 py-2.5 border border-[#e5e7eb] rounded-lg text-[#111827] placeholder-[#6b7280] focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb] outline-none transition-all"
+                        class="form-input {{ $errors->has('phone') ? 'border-red-400' : '' }}"
                         placeholder="e.g. +234 800 000 0000">
                     @error('phone')
-                        <p class="mt-1.5 text-xs text-[#f53003]">{{ $message }}</p>
+                        <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="mb-6">
-                    <label for="date_of_birth" class="block text-sm font-medium text-[#111827] mb-2">Date of Birth</label>
+                <div class="space-y-2">
+                    <label for="date_of_birth" class="form-label">Date of Birth</label>
                     <input type="date" name="date_of_birth" id="date_of_birth"
                         value="{{ old('date_of_birth') }}"
-                        class="w-full px-4 py-2.5 border border-[#e5e7eb] rounded-lg text-[#111827] focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb] outline-none transition-all">
+                        class="form-input {{ $errors->has('date_of_birth') ? 'border-red-400' : '' }}">
                     @error('date_of_birth')
-                        <p class="mt-1.5 text-xs text-[#f53003]">{{ $message }}</p>
+                        <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
 
-            <div class="mb-6">
-                <label for="address" class="block text-sm font-medium text-[#111827] mb-2">Address</label>
-                <textarea name="address" id="address" rows="3"
-                    class="w-full px-4 py-2.5 border border-[#e5e7eb] rounded-lg text-[#111827] placeholder-[#6b7280] focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb] outline-none transition-all">{{ old('address') }}</textarea>
-            </div>
+            <div class="card-section mt-6">
+                <div class="card-section-title">
+                    <div class="card-icon bg-amber-50 text-amber-600">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-ink text-lg">Contact Information</h2>
+                        <p class="text-xs text-slate-500">Address and next of kin details.</p>
+                    </div>
+                </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
-                <div class="mb-6">
-                    <label for="next_of_kin" class="block text-sm font-medium text-[#111827] mb-2">Next of Kin</label>
-                    <input type="text" name="next_of_kin" id="next_of_kin"
-                        value="{{ old('next_of_kin') }}"
-                        class="w-full px-4 py-2.5 border border-[#e5e7eb] rounded-lg text-[#111827] placeholder-[#6b7280] focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb] outline-none transition-all">
-                    @error('next_of_kin')
-                        <p class="mt-1.5 text-xs text-[#f53003]">{{ $message }}</p>
+                <div class="space-y-2">
+                    <label for="address" class="form-label">Address</label>
+                    <textarea name="address" id="address" rows="3"
+                        class="form-input {{ $errors->has('address') ? 'border-red-400' : '' }}">{{ old('address') }}</textarea>
+                    @error('address')
+                        <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="mb-6">
-                    <label for="next_of_kin_phone" class="block text-sm font-medium text-[#111827] mb-2">Next of Kin Phone</label>
-                    <input type="text" name="next_of_kin_phone" id="next_of_kin_phone"
-                        value="{{ old('next_of_kin_phone') }}"
-                        class="w-full px-4 py-2.5 border border-[#e5e7eb] rounded-lg text-[#111827] placeholder-[#6b7280] focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb] outline-none transition-all">
-                    @error('next_of_kin_phone')
-                        <p class="mt-1.5 text-xs text-[#f53003]">{{ $message }}</p>
-                    @enderror
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label for="next_of_kin" class="form-label">Next of Kin</label>
+                        <input type="text" name="next_of_kin" id="next_of_kin"
+                            value="{{ old('next_of_kin') }}"
+                            class="form-input {{ $errors->has('next_of_kin') ? 'border-red-400' : '' }}">
+                        @error('next_of_kin')
+                            <p class="form-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="next_of_kin_phone" class="form-label">Next of Kin Phone</label>
+                        <input type="text" name="next_of_kin_phone" id="next_of_kin_phone"
+                            value="{{ old('next_of_kin_phone') }}"
+                            class="form-input {{ $errors->has('next_of_kin_phone') ? 'border-red-400' : '' }}">
+                        @error('next_of_kin_phone')
+                            <p class="form-error">{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
             </div>
 
-            <div class="flex items-center gap-3">
-                <button type="submit" class="flex-1 px-5 py-2.5 bg-[#2563eb] text-white text-sm font-medium rounded-lg hover:bg-[#1d4ed8] transition-colors">
-                    Create Student
-                </button>
-                <a href="{{ route('students.index') }}" class="px-5 py-2.5 border border-[#e5e7eb] text-[#111827] text-sm font-medium rounded-lg hover:bg-[#f9fafb] transition-colors text-center">
+            <div class="section-actions">
+                <a href="{{ route('students.index') }}" class="btn-secondary">
                     Cancel
                 </a>
+                <button type="submit" class="btn-primary">
+                    Create Student
+                </button>
             </div>
         </form>
     </div>

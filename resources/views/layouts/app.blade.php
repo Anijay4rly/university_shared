@@ -62,6 +62,64 @@
     <style>
         .scrollbar-thin::-webkit-scrollbar { width: 6px; }
         .scrollbar-thin::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 9999px; }
+
+        .stat-card {
+            @apply bg-white rounded-2xl border border-slate-200 shadow-sm;
+        }
+        .section-header {
+            @apply mb-8;
+        }
+        .section-title {
+            @apply text-2xl font-bold text-ink tracking-tight;
+        }
+        .section-subtitle {
+            @apply text-slate-500 mt-1 text-sm;
+        }
+        .form-input {
+            @apply w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all;
+        }
+        .form-label {
+            @apply block text-sm font-medium text-ink mb-1.5;
+        }
+        .form-error {
+            @apply mt-1 text-xs text-red-600;
+        }
+        .btn-primary {
+            @apply px-6 py-3 bg-brand-600 text-white font-medium rounded-xl text-sm hover:bg-brand-700 shadow-sm shadow-brand-600/20 hover:shadow-brand-600/30 transition-all;
+        }
+        .btn-secondary {
+            @apply px-5 py-3 border border-slate-200 text-slate-600 font-medium rounded-xl text-sm hover:bg-slate-50 hover:text-ink transition-colors;
+        }
+        .btn-danger {
+            @apply px-5 py-3 border border-red-200 text-red-600 font-medium rounded-xl text-sm hover:bg-red-50 hover:text-red-700 transition-colors;
+        }
+        .badge {
+            @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border;
+        }
+        .badge-brand {
+            @apply bg-brand-50 border-brand-100 text-brand-700;
+        }
+        .badge-amber {
+            @apply bg-amber-50 border-amber-100 text-amber-700;
+        }
+        .badge-emerald {
+            @apply bg-emerald-50 border-emerald-100 text-emerald-700;
+        }
+        .badge-red {
+            @apply bg-red-50 border-red-100 text-red-700;
+        }
+        .card-section {
+            @apply bg-white p-6 rounded-2xl border border-slate-200 shadow-sm;
+        }
+        .card-section-title {
+            @apply flex items-center gap-3 mb-5;
+        }
+        .card-icon {
+            @apply w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg flex-shrink-0;
+        }
+        .section-actions {
+            @apply mt-8 flex items-center gap-3 lg:justify-end;
+        }
     </style>
 
     @stack('styles')

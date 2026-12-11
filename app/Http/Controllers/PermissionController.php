@@ -10,9 +10,13 @@ class PermissionController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $search = $request->input('search');
+        $permissions = Permission::when($search, fn ($q) => $q->where('name', 'like', "%{$search}%")
+            ->orWhere('slug', 'like', "%{$search}%"))
+            ->latest()->paginate(10)->appends(['search' => $search]);
+        return view("permissions.index", compact("permissions", "search"));
     }
 
     /**
@@ -20,7 +24,7 @@ class PermissionController extends Controller
      */
     public function create()
     {
-        //
+        return view("permissions.create");
     }
 
     /**
@@ -28,7 +32,16 @@ class PermissionController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            "name" => "required|unique:permissions",
+        ]);
+
+        Permission::create([
+            "name" => $request->name,
+        ]);
+
+        return redirect()->route("permissions.index")
+            ->with("success", "Permission created successfully");
     }
 
     /**
@@ -60,6 +73,9 @@ class PermissionController extends Controller
      */
     public function destroy(Permission $permission)
     {
-        //
+        $permission->delete();
+
+        return redirect()->route("permissions.index")
+            ->with("success", "Permission deleted successfully");
     }
 }

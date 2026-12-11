@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Application;
+use Illuminate\Http\Request;
+
+class ApplicationController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $search = $request->input('search');
+        $status = $request->input('status');
+
+        $applications = Application::with('user')
+            ->when($search, fn ($q) => $q->where('application_number', 'like', "%{$search}%")
+                ->orWhere('first_name', 'like', "%{$search}%")
+                ->orWhere('last_name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%"))
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->latest()->paginate(10)->appends(['search' => $search, 'status' => $status]);
+
+        return view('applications.index', compact('applications', 'search', 'status'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return view('applications.create');
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'first_name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'phone' => ['required', 'string', 'max:50'],
+            'date_of_birth' => ['required', 'date'],
+            'gender' => ['required', 'string', 'max:20'],
+            'course_applied' => ['required', 'string', 'max:255'],
+            'level_applied' => ['required', 'string', 'max:50'],
+            'address' => ['required', 'string'],
+            'previous_school' => ['nullable', 'string', 'max:255'],
+            'previous_grade' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $applicationNumber = 'APP-' . strtoupper(substr($request->first_name, 0, 2)) . '-' . rand(10000, 99999);
+
+        $application = Application::create([
+            'user_id' => auth()->id(),
+            'application_number' => $applicationNumber,
+            'first_name' => $request->first_name,
+            'last_name' => $request->last_name,
+            'email' => $request->email,
+            'phone' => $request->phone,
+            'date_of_birth' => $request->date_of_birth,
+            'gender' => $request->gender,
+            'course_applied' => $request->course_applied,
+            'level_applied' => $request->level_applied,
+            'address' => $request->address,
+            'previous_school' => $request->previous_school,
+            'previous_grade' => $request->previous_grade,
+            'documents' => [],
+            'status' => 'pending',
+        ]);
+
+        return redirect()->route('applications.show', $application)
+            ->with('success', 'Application submitted successfully.');
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Application $application)
+    {
+        $application->load('user');
+        return view('applications.show', compact('application'));
+    }
+
+    /**
+     * Update the application status (admin only).
+     */
+    public function updateStatus(Request $request, Application $application)
+    {
+        $request->validate([
+            'status' => ['required', 'in:pending,under_review,accepted,rejected'],
+            'admin_notes' => ['nullable', 'string'],
+        ]);
+
+        $application->update([
+            'status' => $request->status,
+            'admin_notes' => $request->admin_notes,
+        ]);
+
+        return redirect()->route('applications.index')
+            ->with('success', 'Application status updated.');
+    }
+
+    /**
+     * Remove the application.
+     */
+    public function destroy(Application $application)
+    {
+        $application->delete();
+
+        return redirect()->route('applications.index')
+            ->with('success', 'Application deleted.');
+    }
+}

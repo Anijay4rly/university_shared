@@ -6,68 +6,144 @@
 
         <title>Register | {{ config('app.name', 'Laravel') }}</title>
 
-        @fonts
+        <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body {
+                font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+                background: #fdfdfc;
+                color: #1b1b18;
+                line-height: 1.5;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            a { color: #f53003; text-decoration: none; }
+            a:hover { text-decoration: underline; }
 
-        @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-            @vite(['resources/css/app.css', 'resources/js/app.js'])
-        @else
-            <style>
-                @import "tailwindcss";
-            </style>
-        @endif
+            .panel {
+                width: 100%;
+                max-width: 420px;
+                padding: 2rem;
+                background: #ffffff;
+                border: 1px solid #e3e3e0;
+                border-radius: 1.5rem;
+            }
+            .panel h2 {
+                font-size: 1.75rem;
+                font-weight: 800;
+                text-align: center;
+                margin-bottom: 0.25rem;
+                letter-spacing: -0.02em;
+            }
+            .panel .subtitle {
+                text-align: center;
+                color: #706f6c;
+                font-size: 0.95rem;
+                margin-bottom: 2rem;
+            }
+
+            .errors {
+                margin-bottom: 1.5rem;
+                padding: 1rem;
+                border-radius: 0.75rem;
+                background: #fef3f2;
+                color: #991b1b;
+                border: 1px solid #fecaca;
+            }
+            .errors ul { list-style: disc inside; font-size: 0.9rem; margin-top: 0.5rem; }
+
+            .field { margin-bottom: 1.25rem; }
+            .field label {
+                display: block;
+                font-size: 0.875rem;
+                font-weight: 600;
+                margin-bottom: 0.4rem;
+            }
+            .field input {
+                width: 100%;
+                padding: 0.75rem 1rem;
+                border: 1px solid #e3e3e0;
+                border-radius: 0.75rem;
+                background: #fdfdfc;
+                color: #1b1b18;
+                font-size: 1rem;
+                font-family: inherit;
+            }
+            .field input:focus { outline: none; border-color: #f53003; box-shadow: 0 0 0 3px color-mix(in srgb, #f53003 50%, transparent); }
+            .field input::placeholder { color: color-mix(in srgb, #1b1b18 40%, transparent); }
+
+            .btn {
+                width: 100%;
+                padding: 0.875rem;
+                border-radius: 0.75rem;
+                background: #1b1b18;
+                color: #fff;
+                font-weight: 700;
+                font-size: 1rem;
+                border: none;
+                cursor: pointer;
+                text-decoration: none;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+            }
+            .btn:hover { opacity: 0.9; }
+
+            .footer-text {
+                text-align: center;
+                font-size: 0.9rem;
+                color: #706f6c;
+                margin-top: 1.5rem;
+            }
+        </style>
     </head>
-    <body class="bg-[#FDFDFC] dark:bg-[#0a0a0a] text-[#1b1b18] flex items-center justify-center min-h-screen">
-        <div class="w-full max-w-md p-6">
-            <div class="bg-white dark:bg-[#161615] p-8 rounded-lg shadow-md">
-                <h2 class="text-2xl font-bold mb-6 text-center">Register</h2>
+    <body>
+        <div class="panel">
+            <h2>Register</h2>
+            <p class="subtitle">Create your account to get started.</p>
 
-                @if ($errors->any())
-                    <div class="mb-4 p-4 bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-200 rounded">
-                        <ul class="list-disc list-inside text-sm">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+            @if ($errors->any())
+                <div class="errors">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-                <form method="POST" action="{{ route('register') }}">
-                    @csrf
+            <form method="POST" action="{{ route('register') }}">
+                @csrf
 
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium mb-1">Name</label>
-                        <input type="text" name="name" required
-                               class="w-full px-3 py-2 border border-[#e3e3e0] dark:border-[#3E3E3A] rounded focus:ring-2 focus:ring-[#f53003] outline-none">
-                    </div>
+                <div class="field">
+                    <label>Name</label>
+                    <input type="text" name="name" required placeholder="John Doe" value="{{ old('name') }}">
+                </div>
 
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium mb-1">Email</label>
-                        <input type="email" name="email" required
-                               class="w-full px-3 py-2 border border-[#e3e3e0] dark:border-[#3E3E3A] rounded focus:ring-2 focus:ring-[#f53003] outline-none">
-                    </div>
+                <div class="field">
+                    <label>Email</label>
+                    <input type="email" name="email" required placeholder="you@university.edu" value="{{ old('email') }}">
+                </div>
 
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium mb-1">Password</label>
-                        <input type="password" name="password" required
-                               class="w-full px-3 py-2 border border-[#e3e3e0] dark:border-[#3E3E3A] rounded focus:ring-2 focus:ring-[#f53003] outline-none">
-                    </div>
+                <div class="field">
+                    <label>Password</label>
+                    <input type="password" name="password" required placeholder="••••••••">
+                </div>
 
-                    <div class="mb-6">
-                        <label class="block text-sm font-medium mb-1">Confirm Password</label>
-                        <input type="password" name="password_confirmation" required
-                               class="w-full px-3 py-2 border border-[#e3e3e0] dark:border-[#3E3E3A] rounded focus:ring-2 focus:ring-[#f53003] outline-none">
-                    </div>
+                <div class="field">
+                    <label>Confirm Password</label>
+                    <input type="password" name="password_confirmation" required placeholder="••••••••">
+                </div>
 
-                    <button type="submit"
-                            class="w-full bg-[#1b1b18] text-white px-5 py-2 rounded hover:bg-black transition-colors">
-                        Register
-                    </button>
-                </form>
+                <button type="submit" class="btn">Register</button>
+            </form>
 
-                <p class="mt-6 text-center text-sm text-[#706f6c] dark:text-[#A1A09A]">
-                    Already have an account? <a href="{{ route('login') }}" class="text-[#f53003] dark:text-[#FF4433] hover:underline">Login</a>
-                </p>
-            </div>
+            <p class="footer-text">
+                Already have an account?
+                <a href="{{ route('login') }}">Login</a>
+            </p>
         </div>
     </body>
 </html>

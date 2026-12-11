@@ -100,7 +100,10 @@
                                 class="w-full px-4 py-3 border border-slate-200 rounded-lg text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all"
                                 data-search>
                                 @foreach ($programmes as $programme)
-                                    <option value="{{ $programme->id }}" {{ old('programmes', $course->programmes->pluck('id')->toArray()))->contains($programme->id) ? 'selected' : '' }}>
+                                    @php
+                                        $selProgrammeIds = old('programmes', $course->programmes->pluck('id')->toArray());
+                                    @endphp
+                                    <option value="{{ $programme->id }}" {{ in_array($programme->id, $selProgrammeIds) ? 'selected' : '' }}>
                                         {{ $programme->name }}
                                     </option>
                                 @endforeach

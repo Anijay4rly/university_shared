@@ -1,91 +1,106 @@
-<!-- Admission Officer Dashboard: admissions focused -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-    <div class="bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-200">
-        <p class="text-[#6b7280] text-xs font-semibold uppercase tracking-wider mb-3">Total Applications</p>
-        <p class="text-3xl font-extrabold text-[#111827]">{{ $stats['applications'] ?? 0 }}</p>
-    </div>
-    <div class="bg-[#fef2f2] border border-[#fecaca] rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-200">
-        <p class="text-[#f53003] text-xs font-semibold uppercase tracking-wider mb-3">Pending</p>
-        <p class="text-3xl font-extrabold text-[#f53003]">{{ $stats['applications_pending'] ?? 0 }}</p>
-    </div>
-    <div class="bg-[#fef3c7] border border-[#fcd34d] rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-200">
-        <p class="text-[#d97706] text-xs font-semibold uppercase tracking-wider mb-3">Under Review</p>
-        <p class="text-3xl font-extrabold text-[#d97706]">{{ ($stats['applications'] ?? 0) - ($stats['applications_pending'] ?? 0) - ($stats['applications_accepted'] ?? 0) - ($stats['applications_rejected'] ?? 0) }}</p>
-    </div>
-    <div class="bg-[#dcfce7] border border-[#86efac] rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-200">
-        <p class="text-[#166534] text-xs font-semibold uppercase tracking-wider mb-3">Accepted</p>
-        <p class="text-3xl font-extrabold text-[#166534]">{{ $stats['applications_accepted'] ?? 0 }}</p>
-    </div>
+@php
+    $appStats = $appStats ?? ['total' => 0, 'pending' => 0, 'approved' => 0, 'rejected' => 0, 'today' => 0];
+    $pendingApplications = $pendingApplications ?? collect();
+    $applicationsByMonth = $applicationsByMonth ?? [];
+    $maxMonth = max(1, ...array_values($applicationsByMonth ?: [0]));
+
+    $decided = $appStats['approved'] + $appStats['rejected'];
+    $approvalRate = $decided ? round($appStats['approved'] / $decided * 100) : 0;
+
+    $cards = [
+        ['Total applications', $appStats['total'],    'bg-brand-50 text-brand-600',     'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
+        ['Pending review',     $appStats['pending'],  'bg-amber-50 text-amber-600',     'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
+        ['Approved',           $appStats['approved'], 'bg-emerald-50 text-emerald-600', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
+        ['Rejected',           $appStats['rejected'], 'bg-red-50 text-red-600',         'M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z'],
+    ];
+@endphp
+
+<!-- ===== Status cards ===== -->
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6 mb-6">
+    @foreach ($cards as [$label, $value, $tone, $icon])
+        <div class="stat-card p-5 lg:p-6">
+            <span class="grid place-items-center w-11 h-11 rounded-xl mb-4 {{ $tone }}">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $icon }}"/></svg>
+            </span>
+            <p class="text-2xl lg:text-3xl font-extrabold tracking-tight tabular-nums">{{ number_format($value) }}</p>
+            <p class="text-sm text-slate-500 mt-1">{{ $label }}</p>
+        </div>
+    @endforeach
 </div>
 
-<!-- Quick Actions -->
-<div class="mb-12">
-    <h2 class="text-2xl font-extrabold text-[#111827] mb-6">Admissions Actions</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <a href="{{ route('applications.index') }}" class="group action-card bg-white border border-[#e5e7eb] rounded-2xl p-6 hover:shadow-md transition-all duration-200">
-            <div class="w-10 h-10 rounded-xl bg-[#2563eb]/10 text-[#2563eb] flex items-center justify-center mb-4 group-hover:bg-[#2563eb] group-hover:text-white transition-colors">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4m5 5l-4-4m4 4h1" /></svg>
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+    <!-- ===== Review queue ===== -->
+    <div class="stat-card xl:col-span-2 overflow-hidden">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+            <div>
+                <h2 class="font-bold">Review queue</h2>
+                <p class="text-xs text-slate-500">Oldest pending applications first</p>
             </div>
-            <h3 class="text-sm font-bold text-[#111827] mb-1">All Applications</h3>
-            <p class="text-xs text-[#6b7280]">Review applications</p>
-        </a>
-        <a href="{{ route('applications.index') }}?status=pending" class="group action-card bg-white border border-[#e5e7eb] rounded-2xl p-6 hover:shadow-md transition-all duration-200">
-            <div class="w-10 h-10 rounded-xl bg-[#f59e0b]/10 text-[#f59e0b] flex items-center justify-center mb-4 group-hover:bg-[#f59e0b] group-hover:text-white transition-colors">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-            </div>
-            <h3 class="text-sm font-bold text-[#111827] mb-1">Pending Review</h3>
-            <p class="text-xs text-[#6b7280]">Awaiting decision</p>
-        </a>
-        <a href="{{ route('students.index') }}" class="group action-card bg-white border border-[#e5e7eb] rounded-2xl p-6 hover:shadow-md transition-all duration-200">
-            <div class="w-10 h-10 rounded-xl bg-[#10b981]/10 text-[#10b981] flex items-center justify-center mb-4 group-hover:bg-[#10b981] group-hover:text-white transition-colors">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M512 128a16 16 0 0116 16v32a16 16 0 01-16 16h-32a16 16 0 01-16-16v-32a16 16 0 0116-16zm320-64v128a16 16 0 0116 16h-256a16 16 0 01-16 16V64a16 16 0 0116-16h256a16 16 0 0116 16z" /></svg>
-            </div>
-            <h3 class="text-sm font-bold text-[#111827] mb-1">Students</h3>
-            <p class="text-xs text-[#6b7280]">Enrolled students</p>
-        </a>
-    </div>
-</div>
+            @if (Route::has('applications.index'))
+                <a href="{{ route('applications.index', ['status' => 'pending']) }}" class="text-sm font-semibold text-brand-600 hover:underline">View all</a>
+            @endif
+        </div>
 
-<!-- Recent Applications -->
-<div class="mb-12">
-    <h2 class="text-2xl font-extrabold text-[#111827] mb-6">Recent Applications</h2>
-    <div class="bg-white border border-[#e5e7eb] rounded-2xl shadow-sm overflow-hidden">
-        <table class="min-w-full divide-y divide-[#e5e7eb]">
-            <thead class="bg-[#f9fafb]">
-                <tr>
-                    <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#6b7280] uppercase tracking-wider">App #</th>
-                    <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#6b7280] uppercase tracking-wider">Applicant</th>
-                    <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#6b7280] uppercase tracking-wider">Programme</th>
-                    <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#6b7280] uppercase tracking-wider">Level</th>
-                    <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#6b7280] uppercase tracking-wider">Status</th>
-                    <th scope="col" class="px-6 py-4 text-right text-xs font-semibold text-[#6b7280] uppercase tracking-wider">Action</th>
-                </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-[#e5e7eb]">
-                @php
-                    $recentApps = \App\Models\Application::latest()->take(8)->get();
-                @endphp
-                @forelse ($recentApps as $app)
-                    <tr class="hover:bg-[#f9fafb] transition-colors">
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#111827]">{{ $app->application_number }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-[#6b7280]">{{ $app->first_name }} {{ $app->last_name }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-[#6b7280]">{{ optional($app->programme)->name ?? '—' }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-[#6b7280]">{{ $app->level_applied }} Level</td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border {{ $app->status_color }}">
-                                {{ ucfirst(str_replace('_', ' ', $app->status)) }}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <a href="{{ route('applications.show', $app) }}" class="text-[#2563eb] hover:text-[#1d4ed8]">View</a>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="px-6 py-8 text-center text-[#6b7280]">No recent applications.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+        @forelse ($pendingApplications as $app)
+            <div class="flex items-center gap-4 px-6 py-4 border-b border-slate-100 last:border-0 hover:bg-slate-50/70">
+                <span class="grid place-items-center w-10 h-10 rounded-full bg-amber-50 text-amber-700 text-xs font-bold shrink-0">
+                    {{ mb_strtoupper(mb_substr($app->first_name ?? '?', 0, 1) . mb_substr($app->last_name ?? '', 0, 1)) }}
+                </span>
+                <div class="min-w-0 flex-1">
+                    <p class="font-semibold truncate">{{ $app->first_name }} {{ $app->last_name }}</p>
+                    <p class="text-xs text-slate-500 truncate">
+                        {{ $app->course_applied ?? '—' }}
+                        @if ($app->level_applied) · {{ $app->level_applied }} Level @endif
+                    </p>
+                </div>
+                <span class="hidden sm:block text-xs text-slate-400 whitespace-nowrap">{{ $app->created_at?->diffForHumans() }}</span>
+                @if (Route::has('applications.show'))
+                    <a href="{{ route('applications.show', $app) }}" class="btn-secondary !py-2 !px-3 !text-xs">Review</a>
+                @endif
+            </div>
+        @empty
+            <div class="px-6 py-14 text-center">
+                <span class="mx-auto mb-3 grid place-items-center w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-500">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <p class="font-semibold">All caught up</p>
+                <p class="text-sm text-slate-500">There are no applications waiting for review.</p>
+            </div>
+        @endforelse
+    </div>
+
+    <!-- ===== Side panels ===== -->
+    <div class="space-y-6">
+        <div class="card-section">
+            <h2 class="font-bold mb-4">Today</h2>
+            <div class="flex items-baseline gap-2">
+                <p class="text-4xl font-extrabold tabular-nums">{{ number_format($appStats['today']) }}</p>
+                <p class="text-sm text-slate-500">new {{ \Illuminate\Support\Str::plural('application', $appStats['today']) }}</p>
+            </div>
+
+            <div class="mt-6">
+                <div class="flex items-center justify-between text-sm mb-1.5">
+                    <span class="text-slate-500">Approval rate</span>
+                    <span class="font-bold tabular-nums">{{ $approvalRate }}%</span>
+                </div>
+                <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full rounded-full bg-emerald-500" style="width: {{ $approvalRate }}%"></div>
+                </div>
+                <p class="text-xs text-slate-400 mt-1.5">Of {{ number_format($decided) }} decided applications</p>
+            </div>
+        </div>
+
+        <div class="card-section">
+            <h2 class="font-bold mb-1">Applications</h2>
+            <p class="text-xs text-slate-500 mb-5">Last 6 months</p>
+            <div class="flex items-end gap-2 h-32">
+                @foreach ($applicationsByMonth as $month => $total)
+                    <div class="flex-1 h-full flex flex-col items-center justify-end gap-1.5" title="{{ $month }}: {{ $total }}">
+                        <div class="w-full rounded-t-md bg-gradient-to-t from-amber-500 to-amber-300" style="height: {{ max(4, round($total / $maxMonth * 100)) }}%"></div>
+                        <span class="text-[10px] text-slate-500">{{ $month }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
     </div>
 </div>

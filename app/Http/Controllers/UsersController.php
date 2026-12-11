@@ -14,11 +14,22 @@ class UsersController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
-        $users = User::with('roles')
+        $type = $request->input('type', 'all');
+
+        $users = User::with(['roles', 'student', 'worker'])
             ->when($search, fn ($q) => $q->where('name', 'like', "%{$search}%")
                 ->orWhere('email', 'like', "%{$search}%"))
-            ->latest()->paginate(10)->appends(['search' => $search]);
-        return view('users.index', compact('users', 'search'));
+            ->when($type === 'students', fn ($q) => $q->whereHas('student'))
+            ->when($type === 'workers', fn ($q) => $q->whereHas('worker'))
+            ->latest()->paginate(10)->appends(['search' => $search, 'type' => $type]);
+
+        $counts = [
+            'all'      => User::count(),
+            'students' => User::whereHas('student')->count(),
+            'workers'  => User::whereHas('worker')->count(),
+        ];
+
+        return view('users.index', compact('users', 'search', 'type', 'counts'));
     }
 
     public function create()

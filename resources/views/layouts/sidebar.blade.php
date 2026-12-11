@@ -31,16 +31,12 @@
             $link('Applications', 'applications.index', 'applications'),
         ],
         'Academic records' => [
-            $link('Students', 'students.index', 'students'),
-            $link('Workers', 'workers.index', 'workers'),
             $link('Results', 'results.index', 'results'),
         ],
         'Access control' => [
-            $link('Users', 'users.index', 'users'),
-            $link('Roles', 'roles.index', 'roles'),
-            $link('Permissions', 'permissions.index', 'permissions'),
+            $link('Access Control', 'users.index', 'users'),
         ],
-        'Settings' => [
+        'Configuration' => [
             [
                 'label' => 'Configuration',
                 'key'   => 'configuration',
@@ -54,9 +50,9 @@
                     $link('Courses', 'courses.index'),
                     $link('Education Levels', 'education-levels.index'),
                     $link('Grades', 'grades.index'),
+                    $link('Integrations', 'integrations.index'),
                 ],
             ],
-            $link('Integrations', 'integrations.index', 'integrations'),
         ],
     ];
 

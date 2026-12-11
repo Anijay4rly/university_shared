@@ -18,13 +18,21 @@
             ['label' => 'Applications', 'route' => 'applications.index', 'match' => 'applications.*',
              'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
         ],
+        'Records' => [
+            ['label' => 'Results', 'route' => 'results.index', 'match' => 'results.*',
+             'icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 012-2z'],
+        ],
+        'Access control' => [
+            ['label' => 'Access Control', 'route' => 'users.index', 'match' => 'users.*',
+             'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'],
+        ],
         'Configuration' => [
             ['label' => 'Departments', 'route' => 'departments.index', 'match' => 'departments.*',
              'icon' => 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4'],
             ['label' => 'Programmes', 'route' => 'programmes.index', 'match' => 'programmes.*',
              'icon' => 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 012-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10'],
             ['label' => 'Courses', 'route' => 'courses.index', 'match' => 'courses.*',
-             'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477 4.5 1.253'],
+             'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
             ['label' => 'Grades', 'route' => 'grades.index', 'match' => 'grades.*',
              'icon' => 'M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 013.138-3.138z'],
             ['label' => 'Academic Years', 'route' => 'academic-years.index', 'match' => 'academic-years.*',
@@ -33,24 +41,6 @@
              'icon' => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'],
             ['label' => 'Education Levels', 'route' => 'education-levels.index', 'match' => 'education-levels.*',
              'icon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
-        ],
-        'Records' => [
-            ['label' => 'Students', 'route' => 'students.index', 'match' => 'students.*',
-             'icon' => 'M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z'],
-            ['label' => 'Workers', 'route' => 'workers.index', 'match' => 'workers.*',
-             'icon' => 'M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
-            ['label' => 'Results', 'route' => 'results.index', 'match' => 'results.*',
-             'icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 012-2z'],
-        ],
-        'Access control' => [
-            ['label' => 'Users', 'route' => 'users.index', 'match' => 'users.*',
-             'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'],
-            ['label' => 'Roles', 'route' => 'roles.index', 'match' => 'roles.*',
-             'icon' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'],
-            ['label' => 'Permissions', 'route' => 'permissions.index', 'match' => 'permissions.*',
-             'icon' => 'M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z'],
-        ],
-        'System' => [
             ['label' => 'Integrations', 'route' => 'integrations.index', 'match' => 'integrations.*',
              'icon' => 'M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 011 1v-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z'],
         ],
@@ -216,27 +206,60 @@
             @foreach ($navGroups as $group => $items)
                 @php $items = array_filter($items, fn ($i) => Route::has($i['route'])); @endphp
                 @if (count($items))
-                    <div class="sidebar-group">
-                        <p class="sidebar-group-label px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">{{ $group }}</p>
-                        <ul class="space-y-0.5">
-                            @foreach ($items as $item)
-                                @php $active = request()->routeIs($item['match']); @endphp
-                                <li>
-                                    <a href="{{ route($item['route']) }}" title="{{ $item['label'] }}"
-                                       class="sidebar-link group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
-                                              {{ $active ? 'bg-white/10 text-white' : 'hover:bg-white/5 hover:text-white' }}">
-                                        @if ($active)
-                                            <span class="absolute left-0 top-1/2 -translate-y-1/2 -ml-3 w-1 h-6 rounded-r-full bg-brand-500"></span>
-                                        @endif
-                                        <svg class="w-5 h-5 shrink-0 {{ $active ? 'text-brand-400' : 'text-slate-500 group-hover:text-slate-300' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $item['icon'] }}"/>
-                                        </svg>
-                                        <span class="sidebar-label truncate">{{ $item['label'] }}</span>
-                                    </a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
+                    @if ($group === 'Configuration')
+                        @php
+                            $isConfigActive = collect($items)->contains(fn ($i) => request()->routeIs($i['match']));
+                        @endphp
+                        <div class="sidebar-group" id="config-group" data-open="{{ $isConfigActive ? '1' : '0' }}">
+                            <button type="button" id="config-toggle" aria-expanded="{{ $isConfigActive ? 'true' : 'false' }}"
+                                class="sidebar-group-label w-full flex items-center justify-between px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 hover:text-slate-300 transition-colors cursor-pointer">
+                                <span>{{ $group }}</span>
+                                <svg id="config-chevron" class="w-3.5 h-3.5 transition-transform duration-200 {{ $isConfigActive ? 'rotate-90' : '' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                            <div id="config-panel" class="grid transition-[grid-template-rows] duration-200" style="grid-template-rows: {{ $isConfigActive ? '1fr' : '0fr' }}">
+                                <ul class="space-y-0.5 overflow-hidden">
+                                    @foreach ($items as $item)
+                                        @php $active = request()->routeIs($item['match']); @endphp
+                                        <li>
+                                            <a href="{{ route($item['route']) }}" title="{{ $item['label'] }}"
+                                               class="sidebar-link group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
+                                                      {{ $active ? 'bg-white/10 text-white' : 'hover:bg-white/5 hover:text-white' }}">
+                                                @if ($active)
+                                                    <span class="absolute left-0 top-1/2 -translate-y-1/2 -ml-3 w-1 h-6 rounded-r-full bg-brand-500"></span>
+                                                @endif
+                                                <svg class="w-5 h-5 shrink-0 {{ $active ? 'text-brand-400' : 'text-slate-500 group-hover:text-slate-300' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $item['icon'] }}"/>
+                                                </svg>
+                                                <span class="sidebar-label truncate">{{ $item['label'] }}</span>
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                    @else
+                        <div class="sidebar-group">
+                            <p class="sidebar-group-label px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">{{ $group }}</p>
+                            <ul class="space-y-0.5">
+                                @foreach ($items as $item)
+                                    @php $active = request()->routeIs($item['match']); @endphp
+                                    <li>
+                                        <a href="{{ route($item['route']) }}" title="{{ $item['label'] }}"
+                                           class="sidebar-link group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
+                                                  {{ $active ? 'bg-white/10 text-white' : 'hover:bg-white/5 hover:text-white' }}">
+                                            @if ($active)
+                                                <span class="absolute left-0 top-1/2 -translate-y-1/2 -ml-3 w-1 h-6 rounded-r-full bg-brand-500"></span>
+                                            @endif
+                                            <svg class="w-5 h-5 shrink-0 {{ $active ? 'text-brand-400' : 'text-slate-500 group-hover:text-slate-300' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $item['icon'] }}"/>
+                                            </svg>
+                                            <span class="sidebar-label truncate">{{ $item['label'] }}</span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                 @endif
             @endforeach
         </nav>
@@ -391,6 +414,32 @@
         if (collapsed) root.dataset.collapsed = '1'; else delete root.dataset.collapsed;
         try { localStorage.setItem('sidebar-collapsed', collapsed ? '1' : '0'); } catch (e) {}
     });
+
+    // Configuration group expand/collapse (remembered per browser)
+    (function () {
+        const group = document.getElementById('config-group');
+        const toggle = document.getElementById('config-toggle');
+        const panel = document.getElementById('config-panel');
+        const chevron = document.getElementById('config-chevron');
+        if (!group || !toggle || !panel) return;
+        const key = 'submenu-configuration';
+        try {
+            if (group.dataset.open !== '1' && localStorage.getItem(key) === '1') {
+                group.dataset.open = '1';
+                panel.style.gridTemplateRows = '1fr';
+                chevron.classList.add('rotate-90');
+                toggle.setAttribute('aria-expanded', 'true');
+            }
+        } catch (e) {}
+        toggle.addEventListener('click', () => {
+            const open = group.dataset.open !== '1';
+            group.dataset.open = open ? '1' : '0';
+            panel.style.gridTemplateRows = open ? '1fr' : '0fr';
+            chevron.classList.toggle('rotate-90', open);
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            try { localStorage.setItem(key, open ? '1' : '0'); } catch (e) {}
+        });
+    })();
 
     // User dropdown
     const userBtn = document.getElementById('user-menu-btn');

@@ -14,6 +14,10 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        $user = auth()->user();
+        $userRole = $user ? $user->roles()->first() : null;
+        $roleName = $userRole ? $userRole->name : null;
+
         $stats = [
             'users' => User::count(),
             'roles' => Role::count(),
@@ -25,8 +29,15 @@ class DashboardController extends Controller
             'applications' => Application::count(),
             'applications_pending' => Application::where('status', 'pending')->count(),
             'applications_accepted' => Application::where('status', 'accepted')->count(),
+            'applications_rejected' => Application::where('status', 'rejected')->count(),
         ];
 
-        return view('dashboard', compact('stats'));
+        // My applications for applicants/students
+        $myApplications = null;
+        if ($user && in_array($roleName, ['Student', 'Applicant'])) {
+            $myApplications = Application::where('user_id', $user->id)->latest()->take(5)->get();
+        }
+
+        return view('dashboard', compact('stats', 'userRole', 'roleName', 'myApplications'));
     }
 }

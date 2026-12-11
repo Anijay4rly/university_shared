@@ -21,6 +21,6 @@ class Course extends Model
      */
     public function programmes(): BelongsToMany
     {
-        return $this->belongsToMany(Programme::class, 'course_programme')->withPivot('semester')->withTimestamps();
+        return $this->belongsToMany(Programme::class, 'course_programme')->withPivot('semester_id')->withTimestamps();
     }
 }

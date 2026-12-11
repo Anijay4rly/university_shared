@@ -40,37 +40,53 @@ class ApplicationController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'first_name' => ['required', 'string', 'max:255'],
-            'last_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255'],
-            'phone' => ['required', 'string', 'max:50'],
-            'date_of_birth' => ['required', 'date'],
-            'gender' => ['required', 'string', 'max:20'],
-            'course_applied' => ['required', 'string', 'max:255'],
-            'level_applied' => ['required', 'string', 'max:50'],
-            'address' => ['required', 'string'],
-            'previous_school' => ['nullable', 'string', 'max:255'],
-            'previous_grade' => ['nullable', 'string', 'max:100'],
+            'first_name'       => ['required', 'string', 'max:255'],
+            'last_name'        => ['required', 'string', 'max:255'],
+            'email'            => ['nullable', 'string', 'email', 'max:255'],
+            'phone'            => ['nullable', 'string', 'max:50'],
+            'nida_number'      => ['nullable', 'string', 'max:20'],
+            'date_of_birth'    => ['required', 'date'],
+            'gender'           => ['required', 'string', 'max:20'],
+            'programme_applied'=> ['required', 'exists:programmes,id'],
+            'level_applied'    => ['required', 'string', 'max:50'],
+            'address'          => ['required', 'string'],
+            'certificate'      => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
+
+        $level = $request->input('level_applied');
+        $certRequired = collect(config('application.certificate_required_levels', []))->contains($level);
+
+        if ($certRequired && !$request->hasFile('certificate')) {
+            return back()->withErrors(['certificate' => 'A certificate upload is required for ' . $level . ' level applications.'])->withInput();
+        }
+
+        $documents = [];
+        if ($request->hasFile('certificate')) {
+            $path = $request->file('certificate')->store('applications/certificates', 'public');
+            $documents[] = [
+                'type' => 'certificate',
+                'path' => $path,
+                'name' => $request->file('certificate')->getClientOriginalName(),
+            ];
+        }
 
         $applicationNumber = 'APP-' . strtoupper(substr($request->first_name, 0, 2)) . '-' . rand(10000, 99999);
 
         $application = Application::create([
-            'user_id' => auth()->id(),
-            'application_number' => $applicationNumber,
-            'first_name' => $request->first_name,
-            'last_name' => $request->last_name,
-            'email' => $request->email,
-            'phone' => $request->phone,
-            'date_of_birth' => $request->date_of_birth,
-            'gender' => $request->gender,
-            'course_applied' => $request->course_applied,
-            'level_applied' => $request->level_applied,
-            'address' => $request->address,
-            'previous_school' => $request->previous_school,
-            'previous_grade' => $request->previous_grade,
-            'documents' => [],
-            'status' => 'pending',
+            'user_id'          => auth()->id(),
+            'application_number'=> $applicationNumber,
+            'first_name'       => $request->first_name,
+            'last_name'        => $request->last_name,
+            'email'            => $request->email,
+            'phone'            => $request->phone,
+            'nida_number'      => $request->nida_number,
+            'date_of_birth'    => $request->date_of_birth,
+            'gender'           => $request->gender,
+            'programme_id'     => $request->programme_applied,
+            'level_applied'    => $level,
+            'address'          => $request->address,
+            'documents'        => $documents,
+            'status'           => 'pending',
         ]);
 
         return redirect()->route('applications.show', $application)

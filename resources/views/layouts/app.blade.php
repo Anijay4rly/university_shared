@@ -39,6 +39,10 @@
             ['label' => 'Permissions', 'route' => 'permissions.index', 'match' => 'permissions.*',
              'icon' => 'M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z'],
         ],
+        'Integrations' => [
+            ['label' => 'Integrations', 'route' => 'integrations.index', 'match' => 'integrations.*',
+             'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'],
+        ],
     ];
 
     $initials = $user
@@ -376,10 +380,18 @@
 
                 @yield('content')
             </div>
+        </main>
 
-            @include('layouts.app-footer')
-        </main>
-        </main>
+        <!-- Footer -->
+        <footer class="shrink-0 border-t border-slate-200 bg-white">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+                <div class="border-t border-slate-200 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm">
+                    <p class="text-slate-500">
+                        &copy; {{ now()->year }} {{ config('app.name', 'Laravel') }}. All rights reserved.
+                    </p>
+                </div>
+            </div>
+        </footer>
     </div>
 </div>
 

@@ -17,13 +17,12 @@ class Application extends Model
         'last_name',
         'email',
         'phone',
+        'nida_number',
         'date_of_birth',
         'gender',
-        'course_applied',
+        'programme_id',
         'level_applied',
         'address',
-        'previous_school',
-        'previous_grade',
         'documents',
         'status',
         'admin_notes',
@@ -37,6 +36,11 @@ class Application extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function programme()
+    {
+        return $this->belongsTo(Programme::class);
     }
 
     public function getFullNameAttribute()

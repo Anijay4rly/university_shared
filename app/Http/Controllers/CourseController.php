@@ -57,7 +57,7 @@ class CourseController extends Controller
         $semesters  = $request->input('programme_semesters', []);
         $attach = [];
         foreach ($programmes as $pid) {
-            $attach[$pid] = ['semester' => $semesters[$pid] ?? null];
+            $attach[$pid] = ['semester_id' => $semesters[$pid] ?? null];
         }
         if ($attach) {
             $course->programmes()->attach($attach);
@@ -85,7 +85,7 @@ class CourseController extends Controller
         $programmes = Programme::all();
         $selected = $course->programmes->keyBy('id')->map(fn ($p) => [
             'id'       => $p->id,
-            'semester' => $p->pivot->semester ?? null,
+            'semester' => $p->pivot->semester_id ?? null,
         ])->values()->toArray();
         return view('courses.edit', compact('course', 'programmes', 'selected'));
     }
@@ -114,7 +114,7 @@ class CourseController extends Controller
         $semesters  = $request->input('programme_semesters', []);
         $sync = [];
         foreach ($programmes as $pid) {
-            $sync[$pid] = ['semester' => $semesters[$pid] ?? null];
+            $sync[$pid] = ['semester_id' => $semesters[$pid] ?? null];
         }
         $course->programmes()->sync($sync);
 

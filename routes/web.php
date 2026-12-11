@@ -155,4 +155,17 @@ Route::middleware('auth')->group(function () {
         Route::put('/{application}/status', [\App\Http\Controllers\ApplicationController::class, 'updateStatus'])->name('status');
         Route::delete('/{application}', [\App\Http\Controllers\ApplicationController::class, 'destroy'])->name('destroy');
     });
+
+    // Integration management (auth required)
+    Route::prefix('integrations')->name('integrations.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\IntegrationController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\IntegrationController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\IntegrationController::class, 'store'])->name('store');
+        Route::get('/{integration}', [\App\Http\Controllers\IntegrationController::class, 'show'])->name('show');
+        Route::get('/{integration}/edit', [\App\Http\Controllers\IntegrationController::class, 'edit'])->name('edit');
+        Route::put('/{integration}', [\App\Http\Controllers\IntegrationController::class, 'update'])->name('update');
+        Route::delete('/{integration}', [\App\Http\Controllers\IntegrationController::class, 'destroy'])->name('destroy');
+        Route::post('/{integration}/control-number', [\App\Http\Controllers\IntegrationController::class, 'generateControlNumber'])->name('control-number');
+        Route::post('/{integration}/test', [\App\Http\Controllers\IntegrationController::class, 'testConnection'])->name('test');
+    });
 });

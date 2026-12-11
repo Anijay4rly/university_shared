@@ -2,7 +2,11 @@
     $appName = config('app.name', 'Laravel');
 
     $inputClass = 'w-full px-4 py-3.5 rounded-xl border bg-white placeholder-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none transition';
+    $selectClass = 'w-full px-4 py-3.5 rounded-xl border bg-white placeholder-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none transition';
     $err = fn ($field) => $errors->has($field) ? 'border-red-400' : 'border-slate-200';
+    $programmes = \App\Models\Programme::orderBy('name')->get();
+    $levels = config('application.levels', []);
+    $certRequiredLevels = config('application.certificate_required_levels', []);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -87,7 +91,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('apply.store') }}" class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
+            <form method="POST" action="{{ route('apply.store') }}" enctype="multipart/form-data" class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
                 @csrf
 
                 <!-- Section 1 -->
@@ -114,15 +118,21 @@
                         </div>
 
                         <div>
-                            <label for="email" class="block text-sm font-medium mb-2">Email address</label>
-                            <input id="email" type="email" name="email" required value="{{ old('email') }}" placeholder="you@example.com" class="{{ $inputClass }} {{ $err('email') }}">
+                            <label for="email" class="block text-sm font-medium mb-2">Email address <span class="text-slate-400 font-normal">(optional)</span></label>
+                            <input id="email" type="email" name="email" value="{{ old('email') }}" placeholder="you@example.com" class="{{ $inputClass }} {{ $err('email') }}">
                             @error('email') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
-                            <label for="phone" class="block text-sm font-medium mb-2">Phone number</label>
-                            <input id="phone" type="tel" name="phone" required value="{{ old('phone') }}" placeholder="+255 7XX XXX XXX" class="{{ $inputClass }} {{ $err('phone') }}">
+                            <label for="phone" class="block text-sm font-medium mb-2">Phone number <span class="text-slate-400 font-normal">(optional)</span></label>
+                            <input id="phone" type="tel" name="phone" value="{{ old('phone') }}" placeholder="+255 7XX XXX XXX" class="{{ $inputClass }} {{ $err('phone') }}">
                             @error('phone') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label for="nida_number" class="block text-sm font-medium mb-2">NIDA Number <span class="text-slate-400 font-normal">(optional)</span></label>
+                            <input id="nida_number" type="text" name="nida_number" value="{{ old('nida_number') }}" placeholder="1234567890123456" class="{{ $inputClass }} {{ $err('nida_number') }}">
+                            @error('nida_number') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
@@ -162,17 +172,24 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div>
-                            <label for="course_applied" class="block text-sm font-medium mb-2">Course applied for</label>
-                            <input id="course_applied" type="text" name="course_applied" required value="{{ old('course_applied') }}" placeholder="e.g. Computer Science" class="{{ $inputClass }} {{ $err('course_applied') }}">
-                            @error('course_applied') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
+                            <label for="programme_applied" class="block text-sm font-medium mb-2">Programme applied for <span class="text-red-500">*</span></label>
+                            <select id="programme_applied" name="programme_applied" required class="{{ $selectClass }} {{ $err('programme_applied') }}" data-search>
+                                <option value="" disabled {{ old('programme_applied') ? '' : 'selected' }}>Select programme</option>
+                                @foreach ($programmes as $programme)
+                                    <option value="{{ $programme->id }}" {{ old('programme_applied') == $programme->id ? 'selected' : '' }}>
+                                        {{ $programme->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('programme_applied') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
-                            <label for="level_applied" class="block text-sm font-medium mb-2">Level applied for</label>
-                            <select id="level_applied" name="level_applied" required class="{{ $inputClass }} {{ $err('level_applied') }}">
+                            <label for="level_applied" class="block text-sm font-medium mb-2">Level applied for <span class="text-red-500">*</span></label>
+                            <select id="level_applied" name="level_applied" required class="{{ $selectClass }} {{ $err('level_applied') }}">
                                 <option value="" disabled {{ old('level_applied') ? '' : 'selected' }}>Select level</option>
-                                @foreach (['100', '200', '300', '400', '500'] as $level)
-                                    <option value="{{ $level }}" {{ old('level_applied') == $level ? 'selected' : '' }}>{{ $level }} Level</option>
+                                @foreach ($levels as $value => $label)
+                                    <option value="{{ $value }}" {{ old('level_applied') == $value ? 'selected' : '' }}>{{ $label }}</option>
                                 @endforeach
                             </select>
                             @error('level_applied') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
@@ -180,28 +197,20 @@
                     </div>
                 </section>
 
-                <!-- Section 3 -->
-                <section class="grid lg:grid-cols-[260px_1fr] gap-6 lg:gap-10 p-8 md:p-10">
+                <!-- Documents -->
+                <section class="grid lg:grid-cols-[260px_1fr] gap-6 lg:gap-10 p-8 md:p-10 border-b border-slate-100">
                     <div>
                         <div class="flex items-center gap-3 mb-2">
                             <span class="grid place-items-center w-8 h-8 rounded-lg bg-brand-600 text-white text-sm font-bold">3</span>
-                            <h2 class="text-lg font-bold">Previous education</h2>
+                            <h2 class="text-lg font-bold">Documents</h2>
                         </div>
-                        <p class="text-sm text-slate-500 leading-relaxed">Optional, but it helps us assess your application.</p>
+                        <p class="text-sm text-slate-500 leading-relaxed">Upload supporting documents. Certificate is required for 400 level entry.</p>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div>
-                            <label for="previous_school" class="block text-sm font-medium mb-2">Previous school <span class="text-slate-400 font-normal">(optional)</span></label>
-                            <input id="previous_school" type="text" name="previous_school" value="{{ old('previous_school') }}" class="{{ $inputClass }} {{ $err('previous_school') }}">
-                            @error('previous_school') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label for="previous_grade" class="block text-sm font-medium mb-2">Previous grade <span class="text-slate-400 font-normal">(optional)</span></label>
-                            <input id="previous_grade" type="text" name="previous_grade" value="{{ old('previous_grade') }}" class="{{ $inputClass }} {{ $err('previous_grade') }}">
-                            @error('previous_grade') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
-                        </div>
+                    <div>
+                        <label for="certificate" class="block text-sm font-medium mb-2">Certificate <span class="text-slate-400 font-normal">{{ in_array('400', array_keys(config('application.levels', []))) && in_array('400', config('application.certificate_required_levels', [])) ? '(required)' : '(optional)' }}</span></label>
+                        <input id="certificate" type="file" name="certificate" accept=".pdf,.jpg,.jpeg,.png" class="{{ $err('certificate') }} block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-600 file:text-white hover:file:bg-brand-700">
+                        @error('certificate') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
                 </section>
 
@@ -218,5 +227,16 @@
             <p class="mt-10 text-center text-xs text-slate-500">&copy; {{ date('Y') }} {{ $appName }}. All rights reserved.</p>
         </main>
     </div>
+
+    <script>
+        document.querySelectorAll('select[data-search]').forEach(function (select) {
+            select.addEventListener('input', function () {
+                const term = this.value.toLowerCase();
+                Array.from(this.options).forEach(function (option) {
+                    option.style.display = option.value === '' || option.text.toLowerCase().includes(term) ? '' : 'none';
+                });
+            });
+        });
+    </script>
 </body>
 </html>

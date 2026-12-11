@@ -9,14 +9,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('course_programme', function (Blueprint $table) {
-            $table->string('semester')->nullable()->after('programme_id');
+            $table->foreignId('semester_id')->nullable()->constrained('semesters')->cascadeOnDelete()->after('programme_id');
         });
     }
 
     public function down(): void
     {
         Schema::table('course_programme', function (Blueprint $table) {
-            $table->dropColumn('semester');
+            $table->dropForeign(['semester_id']);
+            $table->dropColumn('semester_id');
         });
     }
 };

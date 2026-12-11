@@ -14,9 +14,13 @@ return new class extends Migration
         Schema::create('semesters', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('code');
-            $table->text('description');
+            $table->string('code')->nullable();
+            $table->text('description')->nullable();
             $table->foreignId('academic_year_id')->constrained()->cascadeOnDelete();
+            $table->string('semester_type')->nullable(); // first, second, summer
+            $table->date('start_date')->nullable();
+            $table->date('end_date')->nullable();
+            $table->boolean('is_active')->default(false);
             $table->timestamps();
         });
     }

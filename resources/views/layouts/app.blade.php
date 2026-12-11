@@ -64,61 +64,164 @@
         .scrollbar-thin::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 9999px; }
 
         .stat-card {
-            @apply bg-white rounded-2xl border border-slate-200 shadow-sm;
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
         }
         .section-header {
-            @apply mb-8;
+            margin-bottom: 2rem;
         }
         .section-title {
-            @apply text-2xl font-bold text-ink tracking-tight;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -0.025em;
         }
         .section-subtitle {
-            @apply text-slate-500 mt-1 text-sm;
+            color: #64748b;
+            margin-top: 0.25rem;
+            font-size: 0.875rem;
         }
         .form-input {
-            @apply w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            color: #0f172a;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .form-input::placeholder { color: #94a3b8; }
+        .form-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.5);
         }
         .form-label {
-            @apply block text-sm font-medium text-ink mb-1.5;
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #0f172a;
+            margin-bottom: 0.375rem;
         }
         .form-error {
-            @apply mt-1 text-xs text-red-600;
+            margin-top: 0.25rem;
+            font-size: 0.75rem;
+            color: #dc2626;
         }
         .btn-primary {
-            @apply inline-flex items-center justify-center gap-2 px-5 py-3 font-medium rounded-xl text-sm bg-brand-600 text-white shadow-sm shadow-brand-600/20 hover:bg-brand-700 hover:shadow-brand-600/30 transition-all duration-200 disabled:opacity-60 disabled:pointer-events-none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 0.75rem;
+            background-color: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 1px 2px 0 rgba(37, 99, 235, 0.2);
+            transition: all 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+            box-shadow: 0 1px 2px 0 rgba(29, 78, 216, 0.3);
         }
         .btn-secondary {
-            @apply inline-flex items-center justify-center gap-2 px-5 py-3 font-medium rounded-xl text-sm border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-ink transition-all duration-200 disabled:opacity-60 disabled:pointer-events-none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            color: #4b5563;
+            transition: all 0.2s;
+        }
+        .btn-secondary:hover {
+            background-color: #f9fafb;
+            color: #0f172a;
         }
         .btn-danger {
-            @apply inline-flex items-center justify-center gap-2 px-5 py-3 font-medium rounded-xl text-sm border border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 transition-all duration-200 disabled:opacity-60 disabled:pointer-events-none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 0.75rem;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            transition: all 0.2s;
+        }
+        .btn-danger:hover {
+            background-color: #fef2f2;
+            color: #b91c1c;
         }
         .badge {
-            @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border;
+            display: inline-flex;
+            align-items: center;
+            padding: 0.125rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border-radius: 9999px;
+            border-width: 1px;
         }
         .badge-brand {
-            @apply bg-brand-50 border-brand-100 text-brand-700;
+            background-color: #eff6ff;
+            border-color: #dbeafe;
+            color: #1d4ed8;
         }
         .badge-amber {
-            @apply bg-amber-50 border-amber-100 text-amber-700;
+            background-color: #fef3c7;
+            border-color: #fcd34d;
+            color: #a16207;
         }
         .badge-emerald {
-            @apply bg-emerald-50 border-emerald-100 text-emerald-700;
+            background-color: #d1fae5;
+            border-color: #86efac;
+            color: #047857;
         }
         .badge-red {
-            @apply bg-red-50 border-red-100 text-red-700;
+            background-color: #fee2e2;
+            border-color: #fecaca;
+            color: #b91c1c;
         }
         .card-section {
-            @apply bg-white p-6 rounded-2xl border border-slate-200 shadow-sm;
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
         }
         .card-section-title {
-            @apply flex items-center gap-3 mb-5;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
         }
         .card-icon {
-            @apply w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg flex-shrink-0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 700;
+            flex-shrink: 0;
         }
         .section-actions {
-            @apply mt-8 flex items-center gap-3 lg:justify-end;
+            margin-top: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        @media (min-width: 1024px) {
+            .section-actions { justify-content: flex-end; }
         }
     </style>
 

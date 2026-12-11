@@ -11,10 +11,10 @@
         ['Applications', $stats['applications'] ?? 0, 'applications.index', 'amber',   'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
     ];
     $tones = [
-        'brand'   => 'bg-brand-50 text-brand-600',
-        'emerald' => 'bg-emerald-50 text-emerald-600',
-        'violet'  => 'bg-violet-50 text-violet-600',
-        'amber'   => 'bg-amber-50 text-amber-600',
+        'brand'   => 'bg-brand-50 text-brand-600 border-brand-100',
+        'emerald' => 'bg-emerald-50 text-emerald-600 border-emerald-100',
+        'violet'  => 'bg-violet-50 text-violet-600 border-violet-100',
+        'amber'   => 'bg-amber-50 text-amber-600 border-amber-100',
     ];
 
     $maxMonth = max(1, ...array_values($applicationsByMonth ?: [0]));
@@ -34,34 +34,46 @@
     ];
 @endphp
 
+<!-- ===== Header ===== -->
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h2 class="text-2xl font-extrabold tracking-tight text-ink">Admin Dashboard</h2>
+        <p class="text-slate-500 text-sm mt-1">University overview at a glance.</p>
+    </div>
+    @if (($stats['pending'] ?? 0) > 0)
+        <span class="badge badge-amber px-3 py-1.5">{{ $stats['pending'] }} pending review</span>
+    @endif
+</div>
+
 <!-- ===== Stat cards ===== -->
-<div class="grid grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6 mb-6">
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
     @foreach ($cards as [$label, $value, $route, $tone, $icon])
-        <a href="{{ Route::has($route) ? route($route) : '#' }}" class="stat-card group p-5 lg:p-6 hover:shadow-lg hover:-translate-y-0.5 transition-all">
-            <div class="flex items-start justify-between mb-4">
-                <span class="grid place-items-center w-11 h-11 rounded-xl {{ $tones[$tone] }}">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $icon }}"/></svg>
-                </span>
-                <svg class="w-4 h-4 text-slate-300 group-hover:text-slate-500 group-hover:translate-x-0.5 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        <a href="{{ Route::has($route) ? route($route) : '#' }}" class="group relative overflow-hidden">
+            <div class="bg-slate-900/90 p-5 rounded-2xl mb-4 border border-white/10 backdrop-blur-sm group-hover:border-brand-500/30 transition-colors">
+                <div class="flex items-start justify-between">
+                    <span class="grid place-items-center w-11 h-11 rounded-xl {{ str_replace('text-', 'border-', $tones[$tone]) }} {{ $tones[$tone] }}">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $icon }}"/></svg>
+                    </span>
+                    <div class="w-8 h-8 rounded-xl bg-brand-500/10 flex items-center justify-center absolute top-4 right-4 group-hover:bg-brand-500/20 transition-colors">
+                        <svg class="w-3 h-3 text-brand-600 group-hover:text-brand-700 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </div>
+                </div>
             </div>
-            <p class="text-2xl lg:text-3xl font-extrabold tracking-tight tabular-nums">{{ number_format($value) }}</p>
+            <p class="text-2xl lg:text-3xl font-extrabold tracking-tight tabular-nums text-ink">{{ number_format($value) }}</p>
             <p class="text-sm text-slate-500 mt-1">{{ $label }}</p>
         </a>
     @endforeach
 </div>
 
 <!-- ===== Chart + side panel ===== -->
-<div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
     <!-- Applications chart -->
     <div class="card-section xl:col-span-2">
         <div class="flex items-start justify-between mb-6">
             <div>
-                <h2 class="font-bold">Applications</h2>
+                <h2 class="font-bold text-ink text-lg">Applications</h2>
                 <p class="text-xs text-slate-500">Last 6 months</p>
             </div>
-            @if (($stats['pending'] ?? 0) > 0)
-                <span class="badge badge-amber">{{ $stats['pending'] }} pending review</span>
-            @endif
         </div>
 
         @if (array_sum($applicationsByMonth) > 0)
@@ -83,16 +95,16 @@
     <!-- Overview + quick actions -->
     <div class="space-y-6">
         <div class="card-section">
-            <h2 class="font-bold mb-4">At a glance</h2>
+            <h2 class="font-bold text-ink text-lg mb-4">At a glance</h2>
             <dl class="space-y-3 text-sm">
                 @foreach ([['Departments', $stats['departments'] ?? 0, 'departments.index'], ['Programmes', $stats['programmes'] ?? 0, 'programmes.index'], ['System users', $stats['users'] ?? 0, 'users.index']] as [$label, $value, $route])
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
                         <dt class="text-slate-500">{{ $label }}</dt>
                         <dd>
                             @if (Route::has($route))
-                                <a href="{{ route($route) }}" class="font-bold tabular-nums hover:text-brand-600">{{ number_format($value) }}</a>
+                                <a href="{{ route($route) }}" class="font-bold text-ink hover:text-brand-600">{{ number_format($value) }}</a>
                             @else
-                                <span class="font-bold tabular-nums">{{ number_format($value) }}</span>
+                                <span class="font-bold text-ink">{{ number_format($value) }}</span>
                             @endif
                         </dd>
                     </div>
@@ -103,10 +115,10 @@
         @php $actions = array_filter($quickActions, fn ($a) => Route::has($a[1])); @endphp
         @if (count($actions))
             <div class="card-section">
-                <h2 class="font-bold mb-4">Quick actions</h2>
+                <h2 class="font-bold text-ink text-lg mb-4">Quick actions</h2>
                 <div class="grid grid-cols-2 gap-2">
                     @foreach ($actions as [$label, $route, $icon])
-                        <a href="{{ route($route) }}" class="flex flex-col items-center gap-2 p-3 rounded-xl border border-slate-200 text-center text-xs font-semibold text-slate-600 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 transition">
+                        <a href="{{ route($route) }}" class="flex flex-col items-center gap-2 p-3 rounded-xl border border-slate-200 text-center text-xs font-semibold text-slate-600 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 transition-all">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $icon }}"/></svg>
                             {{ $label }}
                         </a>
@@ -120,16 +132,16 @@
 <!-- ===== Recent applications + departments ===== -->
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
     <div class="stat-card xl:col-span-2 overflow-hidden">
-        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-            <h2 class="font-bold">Recent applications</h2>
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+            <h2 class="font-bold text-ink text-lg">Recent applications</h2>
             @if (Route::has('applications.index'))
-                <a href="{{ route('applications.index') }}" class="text-sm font-semibold text-brand-600 hover:underline">View all</a>
+                <a href="{{ route('applications.index') }}" class="text-sm font-semibold text-brand-600 hover:text-brand-700 transition">View all</a>
             @endif
         </div>
         @if ($recentApplications->isNotEmpty())
             <div class="overflow-x-auto">
                 <table class="min-w-full text-sm">
-                    <thead class="bg-slate-50/80 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <thead class="bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                         <tr>
                             <th class="px-6 py-3">Applicant</th>
                             <th class="px-6 py-3">Course</th>
@@ -139,14 +151,14 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @foreach ($recentApplications as $app)
-                            <tr class="hover:bg-slate-50/70">
+                            <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="px-6 py-3.5">
                                     <div class="flex items-center gap-3">
-                                        <span class="grid place-items-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-xs font-bold shrink-0">
+                                        <span class="grid place-items-center w-8 h-8 rounded-full bg-brand-50 text-brand-700 text-xs font-bold shrink-0">
                                             {{ mb_strtoupper(mb_substr($app->first_name ?? '?', 0, 1) . mb_substr($app->last_name ?? '', 0, 1)) }}
                                         </span>
                                         <div class="min-w-0">
-                                            <p class="font-semibold truncate">{{ $app->first_name }} {{ $app->last_name }}</p>
+                                            <p class="font-semibold truncate text-ink">{{ $app->first_name }} {{ $app->last_name }}</p>
                                             <p class="text-xs text-slate-500 truncate">{{ $app->email }}</p>
                                         </div>
                                     </div>
@@ -166,15 +178,15 @@
 
     <div class="card-section">
         <div class="flex items-center justify-between mb-5">
-            <h2 class="font-bold">Students by department</h2>
+            <h2 class="font-bold text-ink text-lg">Students by department</h2>
             @if (Route::has('departments.index'))
-                <a href="{{ route('departments.index') }}" class="text-sm font-semibold text-brand-600 hover:underline">All</a>
+                <a href="{{ route('departments.index') }}" class="text-sm font-semibold text-brand-600 hover:text-brand-700 transition">All</a>
             @endif
         </div>
         @forelse ($topDepartments as $dept)
             <div class="mb-4 last:mb-0">
                 <div class="flex items-center justify-between text-sm mb-1.5">
-                    <span class="font-medium truncate pr-3">{{ $dept->name }}</span>
+                    <span class="font-medium truncate pr-3 text-ink">{{ $dept->name }}</span>
                     <span class="text-slate-500 tabular-nums">{{ number_format($dept->students_count) }}</span>
                 </div>
                 <div class="h-2 rounded-full bg-slate-100 overflow-hidden">

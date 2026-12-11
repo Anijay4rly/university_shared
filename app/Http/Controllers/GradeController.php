@@ -7,59 +7,79 @@ use Illuminate\Http\Request;
 
 class GradeController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $search = $request->input('search');
+        $grades = Grade::when($search, fn ($q) => $q->where('grade', 'like', "%{$search}%"))
+            ->orderBy('minimum_points', 'desc')
+            ->paginate(10)
+            ->appends(['search' => $search]);
+
+        return view('grades.index', compact('grades', 'search'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('grades.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'grade'           => 'required|string|max:10|unique:grades,grade',
+            'minimum_points'  => 'required|numeric|min:0',
+            'maximum_points'  => 'required|numeric|min:0',
+        ], [
+            'minimum_points.less_than_or_equal' => 'Minimum points must be less than or equal to maximum points.',
+        ]);
+
+        if ($request->minimum_points > $request->maximum_points) {
+            return back()->withErrors(['minimum_points' => 'Minimum points cannot exceed maximum points.'])->withInput();
+        }
+
+        Grade::create([
+            'grade'           => strtoupper(trim($request->grade)),
+            'minimum_points'  => $request->minimum_points,
+            'maximum_points'  => $request->maximum_points,
+        ]);
+
+        return redirect()->route('grades.index')->with('success', 'Grade created successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Grade $grade)
     {
-        //
+        return view('grades.show', compact('grade'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Grade $grade)
     {
-        //
+        return view('grades.edit', compact('grade'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Grade $grade)
     {
-        //
+        $request->validate([
+            'grade'           => 'required|string|max:10|unique:grades,grade,' . $grade->id,
+            'minimum_points'  => 'required|numeric|min:0',
+            'maximum_points'  => 'required|numeric|min:0',
+        ]);
+
+        if ($request->minimum_points > $request->maximum_points) {
+            return back()->withErrors(['minimum_points' => 'Minimum points cannot exceed maximum points.'])->withInput();
+        }
+
+        $grade->update([
+            'grade'           => strtoupper(trim($request->grade)),
+            'minimum_points'  => $request->minimum_points,
+            'maximum_points'  => $request->maximum_points,
+        ]);
+
+        return redirect()->route('grades.index')->with('success', 'Grade updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Grade $grade)
     {
-        //
+        $grade->delete();
+        return redirect()->route('grades.index')->with('success', 'Grade deleted successfully.');
     }
 }

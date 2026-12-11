@@ -7,59 +7,84 @@ use Illuminate\Http\Request;
 
 class AcademicYearController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $search = $request->input('search');
+        $years = AcademicYear::when($search, fn ($q) => $q->where('year', 'like', "%{$search}%"))
+            ->orderBy('year', 'desc')
+            ->paginate(10)
+            ->appends(['search' => $search]);
+
+        return view('academic-years.index', compact('years', 'search'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('academic-years.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'year'       => 'required|string|max:20|unique:academic_years,year',
+            'start_date' => 'required|date',
+            'end_date'   => 'required|date|after:start_date',
+            'is_active'  => 'boolean',
+        ]);
+
+        if ($request->boolean('is_active')) {
+            AcademicYear::where('is_active', true)->update(['is_active' => false]);
+        }
+
+        AcademicYear::create([
+            'year'       => strtoupper(trim($request->year)),
+            'start_date' => $request->start_date,
+            'end_date'   => $request->end_date,
+            'is_active'  => $request->boolean('is_active'),
+        ]);
+
+        return redirect()->route('academic-years.index')->with('success', 'Academic year created successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(AcademicYear $academicYear)
+    public function show(AcademicYear $year)
     {
-        //
+        return view('academic-years.show', compact('year'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(AcademicYear $academicYear)
+    public function edit(AcademicYear $year)
     {
-        //
+        return view('academic-years.edit', compact('year'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, AcademicYear $academicYear)
+    public function update(Request $request, AcademicYear $year)
     {
-        //
+        $request->validate([
+            'year'       => 'required|string|max:20|unique:academic_years,year,' . $year->id,
+            'start_date' => 'required|date',
+            'end_date'   => 'required|date|after:start_date',
+            'is_active'  => 'boolean',
+        ]);
+
+        if ($request->boolean('is_active') && $year->is_active !== true) {
+            AcademicYear::where('is_active', true)->update(['is_active' => false]);
+        }
+
+        $year->update([
+            'year'       => strtoupper(trim($request->year)),
+            'start_date' => $request->start_date,
+            'end_date'   => $request->end_date,
+            'is_active'  => $request->boolean('is_active'),
+        ]);
+
+        return redirect()->route('academic-years.index')->with('success', 'Academic year updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(AcademicYear $academicYear)
+    public function destroy(AcademicYear $year)
     {
-        //
+        if ($year->is_active) {
+            return back()->withErrors(['year' => 'Cannot delete the active academic year. Deactivate it first.']);
+        }
+        $year->delete();
+        return redirect()->route('academic-years.index')->with('success', 'Academic year deleted successfully.');
     }
 }

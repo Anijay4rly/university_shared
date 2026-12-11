@@ -6,5 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class AcademicYear extends Model
 {
-    //
+    protected $fillable = [
+        'year',
+        'start_date',
+        'end_date',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+        'start_date' => 'date',
+        'end_date' => 'date',
+    ];
 }

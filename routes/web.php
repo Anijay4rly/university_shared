@@ -106,6 +106,48 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{department}', [\App\Http\Controllers\DepartmentController::class, 'destroy'])->name('destroy');
     });
 
+    Route::prefix('programmes')->name('programmes.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ProgrammeController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\ProgrammeController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\ProgrammeController::class, 'store'])->name('store');
+        Route::get('/{programme}', [\App\Http\Controllers\ProgrammeController::class, 'show'])->name('show');
+        Route::get('/{programme}/edit', [\App\Http\Controllers\ProgrammeController::class, 'edit'])->name('edit');
+        Route::put('/{programme}', [\App\Http\Controllers\ProgrammeController::class, 'update'])->name('update');
+        Route::delete('/{programme}', [\App\Http\Controllers\ProgrammeController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('courses')->name('courses.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\CourseController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\CourseController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\CourseController::class, 'store'])->name('store');
+        Route::get('/{course}', [\App\Http\Controllers\CourseController::class, 'show'])->name('show');
+        Route::get('/{course}/edit', [\App\Http\Controllers\CourseController::class, 'edit'])->name('edit');
+        Route::put('/{course}', [\App\Http\Controllers\CourseController::class, 'update'])->name('update');
+        Route::delete('/{course}', [\App\Http\Controllers\CourseController::class, 'destroy'])->name('destroy');
+    });
+
+    // Grade management
+    Route::prefix('grades')->name('grades.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\GradeController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\GradeController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\GradeController::class, 'store'])->name('store');
+        Route::get('/{grade}', [\App\Http\Controllers\GradeController::class, 'show'])->name('show');
+        Route::get('/{grade}/edit', [\App\Http\Controllers\GradeController::class, 'edit'])->name('edit');
+        Route::put('/{grade}', [\App\Http\Controllers\GradeController::class, 'update'])->name('update');
+        Route::delete('/{grade}', [\App\Http\Controllers\GradeController::class, 'destroy'])->name('destroy');
+    });
+
+    // Academic year management
+    Route::prefix('academic-years')->name('academic-years.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\AcademicYearController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\AcademicYearController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\AcademicYearController::class, 'store'])->name('store');
+        Route::get('/{year}', [\App\Http\Controllers\AcademicYearController::class, 'show'])->name('show');
+        Route::get('/{year}/edit', [\App\Http\Controllers\AcademicYearController::class, 'edit'])->name('edit');
+        Route::put('/{year}', [\App\Http\Controllers\AcademicYearController::class, 'update'])->name('update');
+        Route::delete('/{year}', [\App\Http\Controllers\AcademicYearController::class, 'destroy'])->name('destroy');
+    });
+
     // Admin application management (auth required)
     Route::prefix('applications')->name('applications.')->group(function () {
         Route::get('/', [\App\Http\Controllers\ApplicationController::class, 'index'])->name('index');

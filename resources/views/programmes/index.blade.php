@@ -5,11 +5,11 @@
 @endphp
 
 @section('content')
-    <div class="section-header">
+    <div class="mb-8">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-                <h1 class="section-title">Programmes</h1>
-                <p class="section-subtitle">Manage academic programmes and departments.</p>
+                <h1 class="text-2xl font-bold text-ink tracking-tight">Programmes</h1>
+                <p class="text-slate-500 mt-1">Manage academic programmes and departments.</p>
             </div>
 
             <div class="flex items-center gap-3 w-full lg:w-auto">
@@ -20,7 +20,7 @@
                     <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search by name or code..."
                         class="form-input pl-10">
                 </form>
-                <a href="{{ route('programmes.create') }}" class="btn-primary">
+                <a href="{{ route('programmes.create') }}" class="flex-1 lg:flex-none inline-flex items-center gap-2 px-6 py-3 bg-brand-600 text-white font-medium rounded-xl text-sm hover:bg-brand-700 shadow-sm shadow-brand-600/20 hover:shadow-brand-600/30 transition-all">
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
                     Create Programme
                 </a>
@@ -48,13 +48,15 @@
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-ink">{{ $programme->name }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 uppercase font-medium">{{ $programme->code }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                @if ($programme->departments_count > 0)
-                                    <span class="text-xs font-medium text-brand-600">{{ $programme->departments_count }} department{{ $programme->departments_count > 1 ? 's' : '' }}</span>
+                                @if ($programme->department)
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700 border border-brand-100">
+                                        {{ $programme->department->name }}
+                                    </span>
                                 @else
                                     <span class="text-xs text-slate-400 italic">None</span>
                                 @endif
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ $programme->courses_count }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium">{{ $programme->courses_count }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                 <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('programmes.show', $programme) }}" class="px-3 py-1.5 text-brand-600 bg-brand-50 rounded-lg text-xs font-medium hover:bg-brand-100 hover:text-brand-700 transition-colors whitespace-nowrap">

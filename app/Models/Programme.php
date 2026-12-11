@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Programme extends Model
@@ -15,11 +16,15 @@ class Programme extends Model
         'name',
         'code',
         'description',
+        'department_id',
     ];
 
-    public function departments()
+    /**
+     * Get the department that offers this programme.
+     */
+    public function department(): BelongsTo
     {
-        return $this->belongsToMany(Department::class, 'department_programmes');
+        return $this->belongsTo(Department::class);
     }
 
     /**

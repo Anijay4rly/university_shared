@@ -16,8 +16,8 @@ class ProgrammeController extends Controller
         $search = $request->input('search');
         $programmes = Programme::when($search, fn ($q) => $q->where('name', 'like', "%{$search}%")
             ->orWhere('code', 'like', "%{$search}%"))
+            ->with('department')
             ->withCount('courses')
-            ->withCount('departments')
             ->latest()
             ->paginate(10)
             ->appends(['search' => $search]);
@@ -43,19 +43,15 @@ class ProgrammeController extends Controller
             'name'        => 'required|string|max:255|unique:programmes,name',
             'code'        => 'required|string|max:20|unique:programmes,code',
             'description' => 'nullable|string|max:1000',
-            'departments' => 'nullable|array',
-            'departments.*' => 'exists:departments,id',
+            'department_id'=> 'required|exists:departments,id',
         ]);
 
-        $programme = Programme::create([
+        Programme::create([
             'name'        => $request->name,
             'code'        => strtoupper(trim($request->code)),
             'description' => $request->description,
+            'department_id'=> $request->department_id,
         ]);
-
-        if ($request->filled('departments')) {
-            $programme->departments()->attach($request->departments);
-        }
 
         return redirect()->route('programmes.index')
             ->with('success', 'Programme created successfully.');
@@ -66,7 +62,7 @@ class ProgrammeController extends Controller
      */
     public function show(Programme $programme)
     {
-        $programme->load(['courses', 'departments']);
+        $programme->load(['department', 'courses']);
 
         return view('programmes.show', compact('programme'));
     }
@@ -77,8 +73,7 @@ class ProgrammeController extends Controller
     public function edit(Programme $programme)
     {
         $departments = Department::all();
-        $selectedDepartmentIds = $programme->departments->pluck('id')->toArray();
-        return view('programmes.edit', compact('programme', 'departments', 'selectedDepartmentIds'));
+        return view('programmes.edit', compact('programme', 'departments'));
     }
 
     /**
@@ -90,17 +85,15 @@ class ProgrammeController extends Controller
             'name'        => 'required|string|max:255|unique:programmes,name,' . $programme->id,
             'code'        => 'required|string|max:20|unique:programmes,code,' . $programme->id,
             'description' => 'nullable|string|max:1000',
-            'departments' => 'nullable|array',
-            'departments.*' => 'exists:departments,id',
+            'department_id'=> 'required|exists:departments,id',
         ]);
 
         $programme->update([
             'name'        => $request->name,
             'code'        => strtoupper(trim($request->code)),
             'description' => $request->description,
+            'department_id'=> $request->department_id,
         ]);
-
-        $programme->departments()->sync($request->departments ?? []);
 
         return redirect()->route('programmes.index')
             ->with('success', 'Programme updated successfully.');
@@ -111,8 +104,6 @@ class ProgrammeController extends Controller
      */
     public function destroy(Programme $programme)
     {
-        $programme->departments()->detach();
-        $programme->courses()->detach();
         $programme->delete();
 
         return redirect()->route('programmes.index')

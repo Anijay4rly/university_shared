@@ -5,11 +5,11 @@
 @endphp
 
 @section('content')
-    <div class="section-header">
+    <div class="mb-8">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-                <h1 class="section-title">Courses</h1>
-                <p class="section-subtitle">Manage academic courses and programmes.</p>
+                <h1 class="text-2xl font-bold text-ink tracking-tight">Courses</h1>
+                <p class="text-slate-500 mt-1">Manage academic courses and programmes.</p>
             </div>
 
             <div class="flex items-center gap-3 w-full lg:w-auto">
@@ -20,7 +20,7 @@
                     <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search by name or code..."
                         class="form-input pl-10">
                 </form>
-                <a href="{{ route('courses.create') }}" class="btn-primary">
+                <a href="{{ route('courses.create') }}" class="flex-1 lg:flex-none inline-flex items-center gap-2 px-6 py-3 bg-brand-600 text-white font-medium rounded-xl text-sm hover:bg-brand-700 shadow-sm shadow-brand-600/20 hover:shadow-brand-600/30 transition-all">
                     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
                     Create Course
                 </a>

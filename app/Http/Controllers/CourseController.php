@@ -39,11 +39,11 @@ class CourseController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name'   => 'required|string|max:255|unique:courses,name',
-            'code'   => 'required|string|max:20|unique:courses,code',
-            'credit' => 'required|numeric|min:0',
-            'programmes' => 'nullable|array',
-            'programmes.*' => 'exists:programmes,id',
+            'name'        => 'required|string|max:255|unique:courses,name',
+            'code'        => 'required|string|max:20|unique:courses,code',
+            'credit'      => 'required|numeric|min:0',
+            'programmes'  => 'nullable|array',
+            'programmes.*'=> 'exists:programmes,id',
         ]);
 
         $course = Course::create([
@@ -86,11 +86,11 @@ class CourseController extends Controller
     public function update(Request $request, Course $course)
     {
         $request->validate([
-            'name'   => 'required|string|max:255|unique:courses,name,' . $course->id,
-            'code'   => 'required|string|max:20|unique:courses,code,' . $course->id,
-            'credit' => 'required|numeric|min:0',
-            'programmes' => 'nullable|array',
-            'programmes.*' => 'exists:programmes,id',
+            'name'        => 'required|string|max:255|unique:courses,name,' . $course->id,
+            'code'        => 'required|string|max:20|unique:courses,code,' . $course->id,
+            'credit'      => 'required|numeric|min:0',
+            'programmes'  => 'nullable|array',
+            'programmes.*'=> 'exists:programmes,id',
         ]);
 
         $course->update([

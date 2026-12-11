@@ -39,11 +39,12 @@ class CourseController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name'        => 'required|string|max:255|unique:courses,name',
-            'code'        => 'required|string|max:20|unique:courses,code',
-            'credit'      => 'required|numeric|min:0',
-            'programmes'  => 'nullable|array',
-            'programmes.*'=> 'exists:programmes,id',
+            'name'              => 'required|string|max:255|unique:courses,name',
+            'code'              => 'required|string|max:20|unique:courses,code',
+            'credit'            => 'required|numeric|min:0',
+            'programmes'        => 'nullable|array',
+            'programmes.*'      => 'exists:programmes,id',
+            'programme_semesters' => 'nullable|array',
         ]);
 
         $course = Course::create([
@@ -52,8 +53,14 @@ class CourseController extends Controller
             'credit' => $request->credit,
         ]);
 
-        if ($request->filled('programmes')) {
-            $course->programmes()->attach($request->programmes);
+        $programmes = $request->input('programmes', []);
+        $semesters  = $request->input('programme_semesters', []);
+        $attach = [];
+        foreach ($programmes as $pid) {
+            $attach[$pid] = ['semester' => $semesters[$pid] ?? null];
+        }
+        if ($attach) {
+            $course->programmes()->attach($attach);
         }
 
         return redirect()->route('courses.index')
@@ -76,8 +83,11 @@ class CourseController extends Controller
     public function edit(Course $course)
     {
         $programmes = Programme::all();
-        $selectedProgrammeIds = $course->programmes->pluck('id')->toArray();
-        return view('courses.edit', compact('course', 'programmes', 'selectedProgrammeIds'));
+        $selected = $course->programmes->keyBy('id')->map(fn ($p) => [
+            'id'       => $p->id,
+            'semester' => $p->pivot->semester ?? null,
+        ])->values()->toArray();
+        return view('courses.edit', compact('course', 'programmes', 'selected'));
     }
 
     /**
@@ -86,11 +96,12 @@ class CourseController extends Controller
     public function update(Request $request, Course $course)
     {
         $request->validate([
-            'name'        => 'required|string|max:255|unique:courses,name,' . $course->id,
-            'code'        => 'required|string|max:20|unique:courses,code,' . $course->id,
-            'credit'      => 'required|numeric|min:0',
-            'programmes'  => 'nullable|array',
-            'programmes.*'=> 'exists:programmes,id',
+            'name'              => 'required|string|max:255|unique:courses,name,' . $course->id,
+            'code'              => 'required|string|max:20|unique:courses,code,' . $course->id,
+            'credit'            => 'required|numeric|min:0',
+            'programmes'        => 'nullable|array',
+            'programmes.*'      => 'exists:programmes,id',
+            'programme_semesters' => 'nullable|array',
         ]);
 
         $course->update([
@@ -99,7 +110,13 @@ class CourseController extends Controller
             'credit' => $request->credit,
         ]);
 
-        $course->programmes()->sync($request->programmes ?? []);
+        $programmes = $request->input('programmes', []);
+        $semesters  = $request->input('programme_semesters', []);
+        $sync = [];
+        foreach ($programmes as $pid) {
+            $sync[$pid] = ['semester' => $semesters[$pid] ?? null];
+        }
+        $course->programmes()->sync($sync);
 
         return redirect()->route('courses.index')
             ->with('success', 'Course updated successfully.');

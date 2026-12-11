@@ -96,11 +96,27 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                             @foreach ($programmes as $programme)
-                                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:border-brand-300 hover:bg-brand-50 transition-colors group">
-                                    <input type="checkbox" name="programmes[]" value="{{ $programme->id }}" {{ in_array($programme->id, $selectedProgrammeIds) ? 'checked' : '' }}
-                                        class="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-600 checked:bg-brand-600 checked:border-brand-600">
-                                    <span class="text-sm text-slate-600 group-hover:text-ink transition-colors">{{ $programme->name }}</span>
-                                </label>
+                                @php
+                                    $sel = collect($selected)->firstWhere('id', $programme->id);
+                                    $isChecked = $sel ? true : false;
+                                    $selSemester = $sel ? ($sel['semester'] ?? '') : '';
+                                @endphp
+                                <div class="p-3 rounded-xl border border-slate-200 flex flex-col gap-2
+                                    {{ $isChecked ? 'border-brand-300 bg-brand-50' : '' }}">
+                                    <div class="flex items-center gap-2">
+                                        <input type="checkbox" name="programmes[]" value="{{ $programme->id }}"
+                                            id="prog-{{ $programme->id }}"
+                                            {{ $isChecked ? 'checked' : '' }}
+                                            class="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-600 checked:bg-brand-600 checked:border-brand-600">
+                                        <label for="prog-{{ $programme->id }}" class="text-sm font-medium text-slate-600 group-hover:text-ink transition-colors cursor-pointer">
+                                            {{ $programme->name }}
+                                        </label>
+                                    </div>
+                                    <input type="text" name="programme_semesters[{{ $programme->id }}]"
+                                        value="{{ old('programme_semesters.' . $programme->id, $selSemester) }}"
+                                        placeholder="Semester (e.g. Fall 2024)"
+                                        class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">
+                                </div>
                             @endforeach
                         </div>
                     </div>

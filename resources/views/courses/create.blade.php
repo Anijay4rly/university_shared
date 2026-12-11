@@ -137,10 +137,14 @@
                                 @foreach ($programmes as $programme)
                                     <div class="prog-sem-card hidden" data-prog="{{ $programme->id }}">
                                         <label for="prog-sem-{{ $programme->id }}" class="block text-xs font-medium text-slate-500 mb-1">{{ $programme->name }} – Semester</label>
-                                        <input type="text" name="programme_semesters[{{ $programme->id }}]"
+                                        <select name="programme_semesters[{{ $programme->id }}]"
                                             id="prog-sem-{{ $programme->id }}"
-                                            placeholder="e.g. First Semester"
                                             class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">
+                                            <option value="">Select semester</option>
+                                            @foreach ($semesters as $semester)
+                                                <option value="{{ $semester->id }}">{{ $semester->name }} ({{ ucfirst($semester->semester_type) }})</option>
+                                            @endforeach
+                                        </select>
                                     </div>
                                 @endforeach
                             </div>

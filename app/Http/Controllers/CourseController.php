@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use App\Models\Programme;
+use App\Models\Semester;
 use Illuminate\Http\Request;
 
 class CourseController extends Controller
@@ -30,7 +31,8 @@ class CourseController extends Controller
     public function create()
     {
         $programmes = Programme::all();
-        return view('courses.create', compact('programmes'));
+        $semesters = Semester::orderBy('start_date', 'desc')->get();
+        return view('courses.create', compact('programmes', 'semesters'));
     }
 
     /**
@@ -83,11 +85,12 @@ class CourseController extends Controller
     public function edit(Course $course)
     {
         $programmes = Programme::all();
+        $semesters = Semester::orderBy('start_date', 'desc')->get();
         $selected = $course->programmes->keyBy('id')->map(fn ($p) => [
             'id'       => $p->id,
             'semester' => $p->pivot->semester_id ?? null,
         ])->values()->toArray();
-        return view('courses.edit', compact('course', 'programmes', 'selected'));
+        return view('courses.edit', compact('course', 'programmes', 'semesters', 'selected'));
     }
 
     /**

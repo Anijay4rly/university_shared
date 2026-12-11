@@ -1,275 +1,308 @@
 @extends('layouts.app')
 
 @php
-    $title = 'Edit Course | ' . config('app.name', 'Laravel');
+    $title = 'Edit Course';
+
+    // Semesters for the per-programme dropdowns (pass $semesters from the controller to avoid this query)
+    $semesters = $semesters ?? \App\Models\Semester::orderBy('id')->get();
+
+    // Currently selected programme IDs (old input wins after a failed submit)
+    $selectedIds = collect(old('programmes', $course->programmes->pluck('id')->all()))
+        ->map(fn ($id) => (string) $id)
+        ->all();
+
+    // programme_id => semester_id from the pivot table (one query, no N+1)
+    $pivotSemesters = $course->programmes->pluck('pivot.semester_id', 'id');
 @endphp
 
 @section('content')
-    <div class="mb-8">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div>
-                <h1 class="text-2xl font-bold text-ink tracking-tight">Edit Course</h1>
-                <p class="text-slate-500 mt-1">Update {{ $course->name }} details.</p>
-            </div>
-            <a href="{{ route('courses.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 border border-slate-200 text-ink text-sm font-medium rounded-xl hover:bg-slate-50 hover:text-brand-600 transition-colors">
-                <span>←</span> Back to Courses
-            </a>
+    <!-- Page header -->
+    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8">
+        <div>
+            <nav class="flex items-center gap-1.5 text-xs text-slate-400 mb-2">
+                <a href="{{ route('courses.index') }}" class="hover:text-slate-600">Courses</a>
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                <span class="text-slate-600 font-medium">{{ $course->code }}</span>
+            </nav>
+            <h1 class="section-title">Edit Course</h1>
+            <p class="section-subtitle">Update the details of <span class="font-semibold text-slate-700">{{ $course->name }}</span>.</p>
         </div>
+        <a href="{{ route('courses.index') }}" class="btn-secondary">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            Back to Courses
+        </a>
     </div>
 
     @if ($errors->any())
-        <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 text-sm">
-            <ul class="list-disc list-inside space-y-1">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+        <div class="mb-6 flex items-start gap-3 px-4 py-3.5 rounded-2xl border border-red-200 bg-red-50 text-sm text-red-800">
+            <svg class="w-5 h-5 shrink-0 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div>
+                <p class="font-semibold">Please fix {{ $errors->count() === 1 ? 'the error' : 'the ' . $errors->count() . ' errors' }} below.</p>
+                @if ($errors->has('programmes') || $errors->has('programmes.*'))
+                    <p class="mt-0.5">{{ $errors->first('programmes') ?: $errors->first('programmes.*') }}</p>
+                @endif
+            </div>
         </div>
     @endif
 
-    <div class="max-w-6xl mx-auto">
-        <form method="POST" action="{{ route('courses.update', $course) }}">
-            @csrf
-            @method('PUT')
+    <form method="POST" action="{{ route('courses.update', $course) }}">
+        @csrf
+        @method('PUT')
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="space-y-6">
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex items-center gap-3 mb-5">
-                            <div class="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center text-brand-600 font-bold text-lg">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 10v2a2 2 0 002 2h2a2 2 0 002-2v2m0-6V4m6 6v10a2 2 0 002 2h2a2 2 0 002-2v6m-6-6h6" /></svg>
-                            </div>
-                            <div>
-                                <h2 class="font-bold text-ink text-lg">Course Information</h2>
-                                <p class="text-xs text-slate-500">Basic details for this course.</p>
-                            </div>
+        <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
+
+            <!-- ===== Left: course details ===== -->
+            <div class="xl:col-span-2 space-y-6">
+                <div class="card-section">
+                    <div class="card-section-title">
+                        <span class="card-icon bg-brand-50 text-brand-600">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        </span>
+                        <div>
+                            <h2 class="font-bold text-ink">Course information</h2>
+                            <p class="text-xs text-slate-500">Basic details for this course.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        <div>
+                            <label for="name" class="form-label">Course name <span class="text-red-500">*</span></label>
+                            <input type="text" name="name" id="name" required
+                                value="{{ old('name', $course->name) }}"
+                                placeholder="e.g. Introduction to Computer Science"
+                                class="form-input @error('name') !border-red-400 @enderror">
+                            @error('name') <p class="form-error">{{ $message }}</p> @enderror
                         </div>
 
-                        <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label for="name" class="block text-sm font-medium text-ink mb-1.5">Course Name <span class="text-red-500">*</span></label>
-                                <input type="text" name="name" id="name" required
-                                    value="{{ old('name', $course->name) }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all"
-                                    placeholder="e.g. Introduction to Computer Science">
-                                @error('name')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-
-                            <div>
-                                <label for="code" class="block text-sm font-medium text-ink mb-1.5">Code <span class="text-red-500">*</span></label>
+                                <label for="code" class="form-label">Code <span class="text-red-500">*</span></label>
                                 <input type="text" name="code" id="code" required
                                     value="{{ old('code', $course->code) }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all uppercase"
-                                    placeholder="e.g. CS101">
-                                @error('code')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
+                                    placeholder="e.g. CS101"
+                                    class="form-input uppercase font-mono @error('code') !border-red-400 @enderror">
+                                @error('code') <p class="form-error">{{ $message }}</p> @enderror
                             </div>
 
                             <div>
-                                <label for="credit" class="block text-sm font-medium text-ink mb-1.5">Credit <span class="text-red-500">*</span></label>
-                                <input type="number" name="credit" id="credit" required min="0"
+                                <label for="credit" class="form-label">Credits <span class="text-red-500">*</span></label>
+                                <input type="number" name="credit" id="credit" required min="0" max="60" step="1"
                                     value="{{ old('credit', $course->credit) }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all"
-                                    placeholder="e.g. 3">
-                                @error('credit')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
+                                    placeholder="e.g. 3"
+                                    class="form-input @error('credit') !border-red-400 @enderror">
+                                @error('credit') <p class="form-error">{{ $message }}</p> @enderror
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="space-y-6">
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex items-center gap-3 mb-5">
-                            <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 font-bold text-lg">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2zm-2 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2" /></svg>
-                            </div>
+                <div class="flex items-start gap-3 p-4 rounded-2xl bg-brand-50 border border-brand-100">
+                    <svg class="w-5 h-5 shrink-0 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <p class="text-sm text-brand-800">Changes apply immediately to every programme that offers this course.</p>
+                </div>
+            </div>
+
+            <!-- ===== Right: programmes ===== -->
+            <div class="xl:col-span-3">
+                <div class="card-section">
+                    <div class="card-section-title justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="card-icon bg-amber-50 text-amber-600">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                            </span>
                             <div>
-                                <h2 class="font-bold text-ink text-lg">Programmes</h2>
-                                <p class="text-xs text-slate-500">Select programmes offering this course.</p>
+                                <h2 class="font-bold text-ink">Programmes</h2>
+                                <p class="text-xs text-slate-500">Choose the programmes that offer this course and set the semester for each.</p>
                             </div>
                         </div>
+                        <span id="programmes-count" class="badge badge-brand shrink-0">{{ count($selectedIds) }} selected</span>
+                    </div>
 
-                        <div>
-                            <label for="programmes-select" class="block text-sm font-medium text-ink mb-2">Programmes <span class="text-red-500">*</span></label>
+                    <!-- Multi-select -->
+                    <label id="programmes-label" class="form-label">Programmes <span class="text-red-500">*</span></label>
+                    <div class="relative" id="programmes-multi-select">
+                        <button type="button" id="programmes-trigger"
+                            class="form-input flex items-center justify-between gap-3 text-left min-h-[3rem] cursor-pointer hover:border-slate-300 @error('programmes') !border-red-400 @enderror"
+                            aria-haspopup="listbox" aria-expanded="false" aria-labelledby="programmes-label">
+                            <span id="programmes-tags" class="flex flex-wrap gap-1.5 min-w-0"></span>
+                            <svg id="programmes-arrow" class="w-4 h-4 shrink-0 text-slate-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
 
-                            <!-- Multi-select dropdown -->
-                            <div class="relative" id="programmes-multi-select">
-                                <button type="button" id="programmes-select-trigger" class="w-full flex items-center justify-between px-4 py-3 border border-slate-200 rounded-lg text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all bg-white cursor-pointer hover:border-brand-300" aria-expanded="false" aria-haspopup="listbox">
-                                    <span id="programmes-select-tags" class="flex flex-wrap gap-1.5 max-w-[80%] overflow-hidden">
-                                        <span class="text-xs text-slate-400 italic">Select programmes…</span>
-                                    </span>
-                                    <span class="text-slate-400" id="programmes-select-arrow">▼</span>
-                                </button>
-
-                                <div id="programmes-select-menu" class="absolute z-50 mt-2 w-full max-h-64 overflow-y-auto border border-slate-200 rounded-lg bg-white shadow-lg hidden">
-                                    <div class="p-2">
-                                        <input type="text" id="programmes-select-search" placeholder="Search programmes…"
-                                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all mb-2">
-                                    </div>
-                                    <div id="programmes-select-options" class="max-h-[300px] overflow-y-auto">
-                                        @foreach ($programmes as $programme)
-                                            @php
-                                                $selProgrammeIds = old('programmes', $course->programmes->pluck('id')->toArray());
-                                                $isSelected = in_array($programme->id, $selProgrammeIds);
-                                                $sel = $course->programmes->firstWhere('id', $programme->id);
-                                                $selSemester = $sel ? ($sel->pivot->semester_id ? \App\Models\Semester::find($sel->pivot->semester_id)->name : '') : '';
-                                            @endphp
-                                            <label class="flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-brand-50/50 group border-b border-slate-50/50 last:border-0 {{ $isSelected ? 'ring-1 ring-brand-200 bg-brand-50' : '' }}"
-                                                data-value="{{ $programme->id }}"
-                                                data-name="{{ strtolower($programme->name) }}">
-                                                <input type="checkbox" name="programmes[]" value="{{ $programme->id }}"
-                                                    {{ $isSelected ? 'checked' : '' }}
-                                                    class="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-600 checked:bg-brand-600 checked:border-brand-600 flex-shrink-0 select-option"
-                                                    data-value="{{ $programme->id }}">
-                                                <span class="text-sm text-slate-700 group-hover:text-ink transition-colors flex-1">{{ $programme->name }}</span>
-                                            </label>
-                                        @endforeach
-                                    </div>
+                        <div id="programmes-menu" class="hidden absolute z-40 mt-2 w-full rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10 overflow-hidden">
+                            <div class="p-2 border-b border-slate-100">
+                                <div class="relative">
+                                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                    <input type="text" id="programmes-search" placeholder="Search programmes…" autocomplete="off"
+                                        class="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-50 border border-transparent text-sm focus:bg-white focus:border-brand-600 outline-none">
                                 </div>
-
-                                <input type="hidden" name="programmes_required" value="1">
+                                <div class="flex justify-between mt-2 px-1 text-xs">
+                                    <button type="button" id="programmes-select-all" class="font-semibold text-brand-600 hover:underline">Select all</button>
+                                    <button type="button" id="programmes-clear" class="font-semibold text-slate-500 hover:text-red-600">Clear</button>
+                                </div>
                             </div>
 
-                            <p class="text-xs text-slate-400 mt-2">Select one or more programmes offering this course.</p>
-                        </div>
-
-                        <!-- Semesters per Programme (shown only for selected programmes) -->
-                        <div id="programme-semesters-section" class="mt-6 {{ $selProgrammeIds = old('programmes', $course->programmes->pluck('id')->toArray()); count($selProgrammeIds) ? '' : 'hidden' }}">
-                            <label class="block text-sm font-medium text-ink mb-2">Semester per Selected Programme</label>
-                            <div id="programme-semesters-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                                @foreach ($programmes as $programme)
-                                    @php
-                                        $selProgrammeIds = old('programmes', $course->programmes->pluck('id')->toArray());
-                                        $isSelected = in_array($programme->id, $selProgrammeIds);
-                                        $sel = $course->programmes->firstWhere('id', $programme->id);
-                                        $selSemester = $sel ? ($sel->pivot->semester_id ? \App\Models\Semester::find($sel->pivot->semester_id)->name : '') : '';
-                                    @endphp
-                                    <div class="prog-sem-card {{ !$isSelected ? 'hidden' : '' }}" data-prog="{{ $programme->id }}">
-                                        <label for="prog-sem-{{ $programme->id }}" class="block text-xs font-medium text-slate-500 mb-1">{{ $programme->name }} – Semester</label>
-                                        <input type="text" name="programme_semesters[{{ $programme->id }}]"
-                                            id="prog-sem-{{ $programme->id }}"
-                                            value="{{ old('programme_semesters.' . $programme->id, $selSemester) }}"
-                                            placeholder="e.g. First Semester"
-                                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">
-                                    </div>
-                                @endforeach
+                            <div id="programmes-options" class="max-h-64 overflow-y-auto scrollbar-thin py-1" role="listbox" aria-multiselectable="true">
+                                @forelse ($programmes as $programme)
+                                    @php $isSelected = in_array((string) $programme->id, $selectedIds, true); @endphp
+                                    <label class="prog-option flex items-center gap-3 px-3 py-2.5 mx-1 rounded-lg cursor-pointer hover:bg-slate-50 transition"
+                                           data-name="{{ \Illuminate\Support\Str::lower($programme->name) }}">
+                                        <input type="checkbox" name="programmes[]" value="{{ $programme->id }}" {{ $isSelected ? 'checked' : '' }}
+                                            class="prog-checkbox w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600 shrink-0">
+                                        <span class="prog-name text-sm text-slate-700 flex-1">{{ $programme->name }}</span>
+                                    </label>
+                                @empty
+                                    <p class="px-4 py-6 text-center text-sm text-slate-400">No programmes found. Create a programme first.</p>
+                                @endforelse
+                                <p id="programmes-no-match" class="hidden px-4 py-6 text-center text-sm text-slate-400">No programmes match your search.</p>
                             </div>
                         </div>
                     </div>
+                    @error('programmes') <p class="form-error">{{ $message }}</p> @enderror
 
-                    <div class="bg-brand-50 rounded-2xl border border-brand-100 p-5">
-                        <div class="flex items-start gap-3">
-                            <div class="w-8 h-8 rounded-xl bg-brand-100 flex items-center justify-center text-brand-600 flex-shrink-0">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                            </div>
-                            <div>
-                                <p class="text-sm font-semibold text-ink mb-1">Tip</p>
-                                <p class="text-xs text-brand-700">Changes apply immediately to all related programmes.</p>
-                            </div>
+                    <!-- Semester per selected programme -->
+                    <div id="semesters-section" class="mt-6 pt-6 border-t border-slate-100 {{ count($selectedIds) ? '' : 'hidden' }}">
+                        <p class="form-label mb-3">Semester per programme</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            @foreach ($programmes as $programme)
+                                @php
+                                    $isSelected = in_array((string) $programme->id, $selectedIds, true);
+                                    $current = old("programme_semesters.{$programme->id}", $pivotSemesters[$programme->id] ?? '');
+                                @endphp
+                                <div class="sem-card p-3 rounded-xl border border-slate-200 bg-slate-50/60 {{ $isSelected ? '' : 'hidden' }}" data-prog="{{ $programme->id }}">
+                                    <label for="prog-sem-{{ $programme->id }}" class="block text-xs font-semibold text-slate-600 mb-1.5 truncate" title="{{ $programme->name }}">{{ $programme->name }}</label>
+                                    <select name="programme_semesters[{{ $programme->id }}]" id="prog-sem-{{ $programme->id }}"
+                                        {{ $isSelected ? '' : 'disabled' }}
+                                        class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none @error("programme_semesters.{$programme->id}") !border-red-400 @enderror">
+                                        <option value="">— Select semester —</option>
+                                        @foreach ($semesters as $semester)
+                                            <option value="{{ $semester->id }}" {{ (string) $current === (string) $semester->id ? 'selected' : '' }}>{{ $semester->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error("programme_semesters.{$programme->id}") <p class="form-error">{{ $message }}</p> @enderror
+                                </div>
+                            @endforeach
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <div class="mt-8 flex items-center gap-3 lg:justify-end">
-                <a href="{{ route('courses.index') }}" class="px-5 py-3 border border-slate-200 text-slate-600 font-medium rounded-xl text-sm hover:bg-slate-50 hover:text-ink transition-colors">
-                    Cancel
-                </a>
-                <button type="submit" class="flex-1 lg:flex-none px-6 py-3 bg-brand-600 text-white font-medium rounded-xl text-sm hover:bg-brand-700 shadow-sm shadow-brand-600/20 hover:shadow-brand-600/30 transition-all">
-                    Update Course
-                </button>
-            </div>
-        </form>
-    </div>
+        <!-- Actions -->
+        <div class="section-actions">
+            <a href="{{ route('courses.index') }}" class="btn-secondary">Cancel</a>
+            <button type="submit" class="btn-primary flex-1 lg:flex-none">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                Update Course
+            </button>
+        </div>
+    </form>
 @endsection
 
 @push('scripts')
 <script>
-    (function () {
-        const wrap = document.getElementById('programmes-multi-select');
-        if (!wrap) return;
-        const trigger = document.getElementById('programmes-select-trigger');
-        const tags = document.getElementById('programmes-select-tags');
-        const menu = document.getElementById('programmes-select-menu');
-        const search = document.getElementById('programmes-select-search');
-        const options = menu.querySelectorAll('.select-option');
-        const arrow = document.getElementById('programmes-select-arrow');
-        const selected = new Set();
-        const semSection = document.getElementById('programme-semesters-section');
+(function () {
+    const wrap    = document.getElementById('programmes-multi-select');
+    if (!wrap) return;
 
-        // Pre-populate selected set from checked checkboxes
-        options.forEach(function (cb) {
-            if (cb.checked) selected.add(cb.dataset.value);
-        });
+    const trigger = document.getElementById('programmes-trigger');
+    const tags    = document.getElementById('programmes-tags');
+    const menu    = document.getElementById('programmes-menu');
+    const arrow   = document.getElementById('programmes-arrow');
+    const search  = document.getElementById('programmes-search');
+    const noMatch = document.getElementById('programmes-no-match');
+    const count   = document.getElementById('programmes-count');
+    const semSec  = document.getElementById('semesters-section');
+    const boxes   = Array.from(wrap.querySelectorAll('.prog-checkbox'));
 
-        function renderTags() {
-            tags.innerHTML = '';
-            if (selected.size === 0) {
-                tags.innerHTML = '<span class="text-xs text-slate-400 italic">Select programmes…</span>';
-                semSection.classList.add('hidden');
-                document.querySelectorAll('.prog-sem-card').forEach(function (c) { c.classList.add('hidden'); });
-                return;
-            }
-            tags.innerHTML = '';
-            Array.from(selected).forEach(function (val) {
-                const opt = document.querySelector('.select-option[data-value="' + val + '"]');
-                const name = opt ? opt.closest('label').querySelector('span').textContent : val;
-                const tag = document.createElement('span');
-                tag.className = 'inline-flex items-center gap-1.5 px-2 py-1 bg-brand-100 text-brand-700 rounded-full text-xs font-medium border border-brand-200';
-                tag.innerHTML = name + '<button type="button" class="ml-1 hover:text-brand-900" data-remove="' + val + '">✕</button>';
-                tags.appendChild(tag);
-            });
+    const nameOf = (cb) => cb.closest('label').querySelector('.prog-name').textContent.trim();
 
-            document.querySelectorAll('.prog-sem-card').forEach(function (card) {
-                card.classList.toggle('hidden', !selected.has(card.dataset.prog));
-            });
-            semSection.classList.remove('hidden');
+    function render() {
+        const checked = boxes.filter(cb => cb.checked);
+
+        // Tags
+        tags.replaceChildren();
+        if (!checked.length) {
+            const ph = document.createElement('span');
+            ph.className = 'text-sm text-slate-400';
+            ph.textContent = 'Select programmes…';
+            tags.appendChild(ph);
         }
-
-        trigger.addEventListener('click', function () {
-            const open = menu.classList.toggle('hidden');
-            trigger.setAttribute('aria-expanded', String(!open));
-            if (!open) search.focus();
+        checked.forEach(cb => {
+            const tag = document.createElement('span');
+            tag.className = 'inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold';
+            const label = document.createElement('span');
+            label.textContent = nameOf(cb);
+            const x = document.createElement('span');
+            x.setAttribute('role', 'button');
+            x.setAttribute('aria-label', 'Remove ' + nameOf(cb));
+            x.dataset.remove = cb.value;
+            x.className = 'grid place-items-center w-4 h-4 rounded-full hover:bg-brand-200 cursor-pointer';
+            x.innerHTML = '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-width="3" d="M6 6l12 12M18 6L6 18"/></svg>';
+            tag.append(label, x);
+            tags.appendChild(tag);
         });
 
-        search.addEventListener('input', function () {
-            const term = this.value.toLowerCase();
-            options.forEach(function (cb) {
-                const label = cb.closest('label');
-                label.style.display = label.dataset.name.includes(term) ? '' : 'none';
-            });
-        });
+        // Option highlight
+        boxes.forEach(cb => cb.closest('label').classList.toggle('bg-brand-50', cb.checked));
 
-        options.forEach(function (cb) {
-            cb.addEventListener('change', function () {
-                if (this.checked) selected.add(this.dataset.value);
-                else selected.delete(this.dataset.value);
-                renderTags();
-            });
-        });
+        // Counter
+        count.textContent = checked.length + ' selected';
 
-        tags.addEventListener('click', function (e) {
-            const btn = e.target.closest('button[data-remove]');
-            if (!btn) return;
-            const val = btn.dataset.remove;
-            selected.delete(val);
-            document.querySelector('.select-option[data-value="' + val + '"]').checked = false;
-            renderTags();
+        // Semester cards: show + enable only for selected programmes
+        const ids = new Set(checked.map(cb => cb.value));
+        document.querySelectorAll('.sem-card').forEach(card => {
+            const on = ids.has(card.dataset.prog);
+            card.classList.toggle('hidden', !on);
+            card.querySelector('select').disabled = !on;
         });
+        semSec.classList.toggle('hidden', ids.size === 0);
+    }
 
-        document.addEventListener('click', function (e) {
-            if (!wrap.contains(e.target)) {
-                menu.classList.add('hidden');
-                trigger.setAttribute('aria-expanded', 'false');
-            }
+    function setOpen(open) {
+        menu.classList.toggle('hidden', !open);
+        trigger.setAttribute('aria-expanded', String(open));
+        arrow.classList.toggle('rotate-180', open);
+        if (open) search.focus();
+    }
+
+    trigger.addEventListener('click', (e) => {
+        // Clicking a tag's × removes it instead of toggling the menu
+        const rm = e.target.closest('[data-remove]');
+        if (rm) {
+            const cb = boxes.find(b => b.value === rm.dataset.remove);
+            if (cb) cb.checked = false;
+            render();
+            return;
+        }
+        setOpen(menu.classList.contains('hidden'));
+    });
+
+    search.addEventListener('input', () => {
+        const term = search.value.trim().toLowerCase();
+        let visible = 0;
+        wrap.querySelectorAll('.prog-option').forEach(opt => {
+            const show = opt.dataset.name.includes(term);
+            opt.classList.toggle('hidden', !show);
+            if (show) visible++;
         });
+        noMatch.classList.toggle('hidden', visible > 0 || !boxes.length);
+    });
 
-        renderTags();
-    })();
+    document.getElementById('programmes-select-all').addEventListener('click', () => {
+        wrap.querySelectorAll('.prog-option:not(.hidden) .prog-checkbox').forEach(cb => cb.checked = true);
+        render();
+    });
+    document.getElementById('programmes-clear').addEventListener('click', () => {
+        boxes.forEach(cb => cb.checked = false);
+        render();
+    });
+
+    boxes.forEach(cb => cb.addEventListener('change', render));
+
+    document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+
+    render();
+})();
 </script>
 @endpush

@@ -103,6 +103,35 @@ class ApplicationController extends Controller
     }
 
     /**
+     * Download an uploaded document for the application owner or admin.
+     */
+    public function downloadDocument(Request $request, Application $application)
+    {
+        $user = $request->user();
+        $isOwner = $user && $user->id === $application->user_id;
+        $isAdmin = $user && $user->roles->contains(fn ($r) => in_array($r->name, ['Super Admin', 'Administrative Staff', 'Department Head']));
+
+        if (!$isOwner && !$isAdmin) {
+            abort(403);
+        }
+
+        $docName = $request->query('document');
+        $documents = is_array($application->documents) ? $application->documents : [];
+        $doc = collect($documents)->first(fn ($d) => ($d['name'] ?? null) === $docName);
+
+        if (!$doc || !isset($doc['path'])) {
+            abort(404);
+        }
+
+        $path = storage_path('app/public/' . $doc['path']);
+        if (!file_exists($path)) {
+            abort(404);
+        }
+
+        return response()->download($path, $doc['name'] ?? 'document');
+    }
+
+    /**
      * Update the application status (admin only).
      */
     public function updateStatus(Request $request, Application $application)

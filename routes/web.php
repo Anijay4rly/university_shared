@@ -152,6 +152,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('applications')->name('applications.')->group(function () {
         Route::get('/', [\App\Http\Controllers\ApplicationController::class, 'index'])->name('index');
         Route::get('/{application}', [\App\Http\Controllers\ApplicationController::class, 'show'])->name('show');
+        Route::get('/{application}/download-document', [\App\Http\Controllers\ApplicationController::class, 'downloadDocument'])->name('download-document');
         Route::put('/{application}/status', [\App\Http\Controllers\ApplicationController::class, 'updateStatus'])->name('status');
         Route::delete('/{application}', [\App\Http\Controllers\ApplicationController::class, 'destroy'])->name('destroy');
     });
@@ -167,5 +168,14 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{integration}', [\App\Http\Controllers\IntegrationController::class, 'destroy'])->name('destroy');
         Route::post('/{integration}/control-number', [\App\Http\Controllers\IntegrationController::class, 'generateControlNumber'])->name('control-number');
         Route::post('/{integration}/test', [\App\Http\Controllers\IntegrationController::class, 'testConnection'])->name('test');
+    });
+
+    // Payments (auth required)
+    Route::prefix('payments')->name('payments.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\PaymentController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\PaymentController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\PaymentController::class, 'store'])->name('store');
+        Route::get('/{payment}', [\App\Http\Controllers\PaymentController::class, 'show'])->name('show');
+        Route::post('/{payment}/complete', [\App\Http\Controllers\PaymentController::class, 'complete'])->name('complete');
     });
 });

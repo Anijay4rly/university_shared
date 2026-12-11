@@ -64,6 +64,41 @@
                     <div class="text-sm text-slate-600">{{ $application->address }}</div>
                 </div>
 
+                <!-- Uploaded Documents -->
+                <div class="card-section">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-ink">Documents</h3>
+                    </div>
+                    @php
+                        $documents = is_array($application->documents) ? $application->documents : [];
+                    @endphp
+                    @if (count($documents) > 0)
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            @foreach ($documents as $doc)
+                                <div class="flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-xl">
+                                    <div class="w-8 h-8 rounded-lg bg-brand-100 flex items-center justify-center text-brand-600 font-bold">
+                                        {{ strtoupper(substr($doc['type'] ?? 'doc', 0, 1)) }}
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="text-sm font-medium text-ink truncate">{{ $doc['name'] ?? $doc['type'] }}</div>
+                                        <div class="text-xs text-slate-500">{{ $doc['type'] ?? 'Document' }}</div>
+                                    </div>
+                                    @php
+                                        $downloadUrl = route('applications.download-document', ['application' => $application, 'document' => $doc['name'] ?? '']);
+                                    @endphp
+                                    <a href="{{ $downloadUrl }}" class="text-xs font-medium text-brand-600 hover:text-brand-700 underline hover:underline">
+                                        Download
+                                    </a>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="text-center py-6 text-slate-400 text-sm">
+                            No documents uploaded.
+                        </div>
+                    @endif
+                </div>
+
                 @if ($application->previous_school || $application->previous_grade)
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         @if ($application->previous_school)

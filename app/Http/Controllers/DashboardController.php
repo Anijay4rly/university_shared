@@ -34,8 +34,26 @@ class DashboardController extends Controller
 
         // My applications for applicants/students
         $myApplications = null;
+        $academicInfo = null;
         if ($user && in_array($roleName, ['Student', 'Applicant'])) {
-            $myApplications = Application::where('user_id', $user->id)->latest()->take(5)->get();
+            $myApplications = Application::where('user_id', $user->id)->latest()->get();
+
+            $student = Student::where('user_id', $user->id)->first();
+            if ($student) {
+                $academicInfo = [
+                    'student' => $student,
+                    'results' => $student->results()->latest()->take(10)->get(),
+                    'programmes' => \App\Models\Programme::count(),
+                    'courses' => \App\Models\Course::count(),
+                ];
+            } else {
+                $academicInfo = [
+                    'student' => null,
+                    'results' => collect(),
+                    'programmes' => \App\Models\Programme::count(),
+                    'courses' => \App\Models\Course::count(),
+                ];
+            }
         }
 
         return view('dashboard', compact('stats', 'userRole', 'roleName', 'myApplications'));

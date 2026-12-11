@@ -27,7 +27,7 @@
         </div>
     @endif
 
-    <div class="max-w-6xl">
+    <div class="max-w-6xl mx-auto">
         <form method="POST" action="{{ route('courses.store') }}">
             @csrf
 
@@ -85,7 +85,7 @@
                     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                         <div class="flex items-center gap-3 mb-5">
                             <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 font-bold text-lg">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2zm-2 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2" /></svg>
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2zm-2 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2m4 4h-2m-6 4h-2" /></svg>
                             </div>
                             <div>
                                 <h2 class="font-bold text-ink text-lg">Programmes</h2>
@@ -93,22 +93,31 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                            @foreach ($programmes as $programme)
-                                <div class="p-3 rounded-xl border border-slate-200 flex flex-col gap-2">
-                                    <div class="flex items-center gap-2">
-                                        <input type="checkbox" name="programmes[]" value="{{ $programme->id }}"
-                                            id="prog-{{ $programme->id }}"
-                                            class="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-600 checked:bg-brand-600 checked:border-brand-600">
-                                        <label for="prog-{{ $programme->id }}" class="text-sm font-medium text-slate-600 group-hover:text-ink transition-colors cursor-pointer">
-                                            {{ $programme->name }}
-                                        </label>
+                        <div>
+                            <label for="programmes" class="block text-sm font-medium text-ink mb-1.5">Programmes <span class="text-red-500">*</span></label>
+                            <select name="programmes[]" id="programmes" multiple required
+                                class="w-full px-4 py-3 border border-slate-200 rounded-lg text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all"
+                                data-search>
+                                @foreach ($programmes as $programme)
+                                    <option value="{{ $programme->id }}">{{ $programme->name }}</option>
+                                @endforeach
+                            </select>
+                            <p class="text-xs text-slate-400 mt-1">Hold Ctrl/Cmd to select multiple programmes.</p>
+                        </div>
+
+                        <div class="mt-6">
+                            <label class="block text-sm font-medium text-ink mb-2">Semesters per Programme</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                                @foreach ($programmes as $programme)
+                                    <div>
+                                        <label for="prog-sem-{{ $programme->id }}" class="block text-xs font-medium text-slate-500 mb-1">{{ $programme->name }} – Semester</label>
+                                        <input type="text" name="programme_semesters[{{ $programme->id }}]"
+                                            id="prog-sem-{{ $programme->id }}"
+                                            placeholder="e.g. First Semester"
+                                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">
                                     </div>
-                                    <input type="text" name="programme_semesters[{{ $programme->id }}]"
-                                        placeholder="Semester (e.g. Fall 2024)"
-                                        class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">
-                                </div>
-                            @endforeach
+                                @endforeach
+                            </div>
                         </div>
                     </div>
 
@@ -137,3 +146,16 @@
         </form>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.querySelectorAll('select[data-search]').forEach(function (select) {
+        select.addEventListener('input', function () {
+            const term = this.value.toLowerCase();
+            Array.from(this.options).forEach(function (option) {
+                option.style.display = option.value === '' || option.text.toLowerCase().includes(term) ? '' : 'none';
+            });
+        });
+    });
+</script>
+@endpush

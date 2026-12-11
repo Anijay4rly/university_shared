@@ -146,6 +146,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/{year}/edit', [\App\Http\Controllers\AcademicYearController::class, 'edit'])->name('edit');
         Route::put('/{year}', [\App\Http\Controllers\AcademicYearController::class, 'update'])->name('update');
         Route::delete('/{year}', [\App\Http\Controllers\AcademicYearController::class, 'destroy'])->name('destroy');
+        Route::post('/{year}/activate', [\App\Http\Controllers\AcademicYearController::class, 'activate'])->name('activate');
     });
 
     // Semester management

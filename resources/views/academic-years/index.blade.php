@@ -62,6 +62,21 @@
                                     <a href="{{ route('academic-years.edit', $year) }}" class="px-3 py-1.5 text-amber-600 bg-amber-50 rounded-lg text-xs font-medium hover:bg-amber-100 hover:text-amber-700 transition-colors whitespace-nowrap">
                                         Edit
                                     </a>
+                                    @if ($year->is_active)
+                                        <form method="POST" action="{{ route('academic-years.activate', $year) }}" style="display:inline;" onsubmit="return confirm('Deactivate this academic year?')">
+                                            @csrf
+                                            <button type="submit" class="px-3 py-1.5 text-slate-600 bg-slate-100 rounded-lg text-xs font-medium hover:bg-slate-200 transition-colors whitespace-nowrap">
+                                                Deactivate
+                                            </button>
+                                        </form>
+                                    @else
+                                        <form method="POST" action="{{ route('academic-years.activate', $year) }}" style="display:inline;" onsubmit="return confirm('Activate this academic year?')">
+                                            @csrf
+                                            <button type="submit" class="px-3 py-1.5 text-brand-600 bg-brand-50 rounded-lg text-xs font-medium hover:bg-brand-100 hover:text-brand-700 transition-colors whitespace-nowrap">
+                                                Activate
+                                            </button>
+                                        </form>
+                                    @endif
                                     @if (!$year->is_active)
                                         <form method="POST" action="{{ route('academic-years.destroy', $year) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this academic year?')">
                                             @csrf

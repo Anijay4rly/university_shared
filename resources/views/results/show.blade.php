@@ -27,7 +27,7 @@
                     <h2 class="text-2xl font-bold text-ink">{{ $result->course_title }}</h2>
                     <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Course Code: <span class="text-ink font-medium">{{ $result->course_code }}</span></p>
                     <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Student: <span class="text-ink">{{ $result->student->student_id ?? 'N/A' }} - {{ $result->student->user->name ?? 'N/A' }}</span></p>
-                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Semester: <span class="text-ink">{{ $result->semester }}</span></p>
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Semester: <span class="text-ink font-medium">{{ optional($result->semester)->name ?? $result->semester }}</span></p>
                     <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Session: <span class="text-ink">{{ $result->session }}</span></p>
                 </div>
             </div>

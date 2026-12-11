@@ -81,11 +81,17 @@
                 </div>
 
                 <div class="space-y-2">
-                    <label for="semester" class="form-label">Semester</label>
-                    <input type="text" name="semester" id="semester" required
-                        value="{{ old('semester', $result->semester) }}"
-                        class="form-input {{ $errors->has('semester') ? 'border-red-400' : '' }}">
-                    @error('semester')
+                    <label for="semester_id" class="form-label">Semester <span class="text-red-500">*</span></label>
+                    <select name="semester_id" id="semester_id" required
+                        class="form-input {{ $errors->has('semester_id') ? 'border-red-400' : '' }}">
+                        <option value="">Select a semester</option>
+                        @foreach ($semesters as $semester)
+                            <option value="{{ $semester->id }}" {{ $result->semester_id == $semester->id ? 'selected' : '' }}>
+                                {{ $semester->name }} ({{ $semester->academicYear->year }})
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('semester_id')
                         <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>

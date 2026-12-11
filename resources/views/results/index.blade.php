@@ -58,7 +58,7 @@
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ $result->student->student_id ?? 'N/A' }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-ink">{{ $result->course_code }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ $result->course_title }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ $result->semester }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ optional($result->semester)->name ?? $result->semester }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ $result->session }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-ink">{{ $result->score }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">

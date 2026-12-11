@@ -148,6 +148,17 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{year}', [\App\Http\Controllers\AcademicYearController::class, 'destroy'])->name('destroy');
     });
 
+    // Semester management
+    Route::prefix('semesters')->name('semesters.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\SemesterController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\SemesterController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\SemesterController::class, 'store'])->name('store');
+        Route::get('/{semester}', [\App\Http\Controllers\SemesterController::class, 'show'])->name('show');
+        Route::get('/{semester}/edit', [\App\Http\Controllers\SemesterController::class, 'edit'])->name('edit');
+        Route::put('/{semester}', [\App\Http\Controllers\SemesterController::class, 'update'])->name('update');
+        Route::delete('/{semester}', [\App\Http\Controllers\SemesterController::class, 'destroy'])->name('destroy');
+    });
+
     // Admin application management (auth required)
     Route::prefix('applications')->name('applications.')->group(function () {
         Route::get('/', [\App\Http\Controllers\ApplicationController::class, 'index'])->name('index');

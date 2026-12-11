@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Result;
+use App\Models\Semester;
 use App\Models\Student;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -29,7 +30,7 @@ class ResultSeeder extends Seeder
             ['ACC101', 'Principles of Accounting'],
             ['BUS101', 'Introduction to Business'],
         ];
-        $semesters = ['First Semester', 'Second Semester'];
+        $semesters = Semester::all();
         $sessions = ['2023/2024', '2024/2025'];
         $grades = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -44,16 +45,18 @@ class ResultSeeder extends Seeder
                     $score >= 40 => 'E',
                     default => 'F',
                 };
+                $sem = $semesters->random();
 
                 Result::create([
-                    'student_id' => $student->id,
+                    'student_id'  => $student->id,
+                    'semester_id' => $sem->id,
                     'course_code' => $courses[$courseIndex][0],
-                    'course_title' => $courses[$courseIndex][1],
-                    'semester' => $semesters[array_rand($semesters)],
-                    'session' => $sessions[array_rand($sessions)],
-                    'score' => $score,
-                    'grade' => $grade,
-                    'status' => $score >= 45 ? 'passed' : 'failed',
+                    'course_title'=> $courses[$courseIndex][1],
+                    'semester'    => $sem->name,
+                    'session'     => $sessions[array_rand($sessions)],
+                    'score'       => $score,
+                    'grade'       => $grade,
+                    'status'      => $score >= 45 ? 'passed' : 'failed',
                 ]);
             }
         }

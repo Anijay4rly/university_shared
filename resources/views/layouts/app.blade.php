@@ -377,14 +377,7 @@
                 @yield('content')
             </div>
 
-            <footer class="lg:ml-64 border-t border-slate-200 bg-white">
-    <div class="px-4 lg:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-        <p>&copy; {{ now()->year }} {{ config('app.name', 'Laravel') }}. All rights reserved.</p>
-        @auth
-            <p>Signed in as <span class="font-medium text-slate-700">{{ auth()->user()->name }}</span></p>
-        @endauth
-    </div>
-</footer>
+            @include('layouts.app-footer')
         </main>
     </div>
 </div>

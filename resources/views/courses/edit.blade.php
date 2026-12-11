@@ -95,31 +95,61 @@
                         </div>
 
                         <div>
-                            <label for="programmes" class="block text-sm font-medium text-ink mb-1.5">Programmes <span class="text-red-500">*</span></label>
-                            <select name="programmes[]" id="programmes" multiple required
-                                class="w-full px-4 py-3 border border-slate-200 rounded-lg text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all"
-                                data-search>
+                            <label for="programmes-select" class="block text-sm font-medium text-ink mb-2">Programmes <span class="text-red-500">*</span></label>
+
+                            <!-- Multi-select dropdown -->
+                            <div class="relative" id="programmes-multi-select">
+                                <button type="button" id="programmes-select-trigger" class="w-full flex items-center justify-between px-4 py-3 border border-slate-200 rounded-lg text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all bg-white cursor-pointer hover:border-brand-300" aria-expanded="false" aria-haspopup="listbox">
+                                    <span id="programmes-select-tags" class="flex flex-wrap gap-1.5 max-w-[80%] overflow-hidden">
+                                        <span class="text-xs text-slate-400 italic">Select programmes…</span>
+                                    </span>
+                                    <span class="text-slate-400" id="programmes-select-arrow">▼</span>
+                                </button>
+
+                                <div id="programmes-select-menu" class="absolute z-50 mt-2 w-full max-h-64 overflow-y-auto border border-slate-200 rounded-lg bg-white shadow-lg hidden">
+                                    <div class="p-2">
+                                        <input type="text" id="programmes-select-search" placeholder="Search programmes…"
+                                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all mb-2">
+                                    </div>
+                                    <div id="programmes-select-options" class="max-h-[300px] overflow-y-auto">
+                                        @foreach ($programmes as $programme)
+                                            @php
+                                                $selProgrammeIds = old('programmes', $course->programmes->pluck('id')->toArray());
+                                                $isSelected = in_array($programme->id, $selProgrammeIds);
+                                                $sel = $course->programmes->firstWhere('id', $programme->id);
+                                                $selSemester = $sel ? ($sel->pivot->semester_id ? \App\Models\Semester::find($sel->pivot->semester_id)->name : '') : '';
+                                            @endphp
+                                            <label class="flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-brand-50/50 group border-b border-slate-50/50 last:border-0 {{ $isSelected ? 'ring-1 ring-brand-200 bg-brand-50' : '' }}"
+                                                data-value="{{ $programme->id }}"
+                                                data-name="{{ strtolower($programme->name) }}">
+                                                <input type="checkbox" name="programmes[]" value="{{ $programme->id }}"
+                                                    {{ $isSelected ? 'checked' : '' }}
+                                                    class="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-600 checked:bg-brand-600 checked:border-brand-600 flex-shrink-0 select-option"
+                                                    data-value="{{ $programme->id }}">
+                                                <span class="text-sm text-slate-700 group-hover:text-ink transition-colors flex-1">{{ $programme->name }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                                <input type="hidden" name="programmes_required" value="1">
+                            </div>
+
+                            <p class="text-xs text-slate-400 mt-2">Select one or more programmes offering this course.</p>
+                        </div>
+
+                        <!-- Semesters per Programme (shown only for selected programmes) -->
+                        <div id="programme-semesters-section" class="mt-6 {{ $selProgrammeIds = old('programmes', $course->programmes->pluck('id')->toArray()); count($selProgrammeIds) ? '' : 'hidden' }}">
+                            <label class="block text-sm font-medium text-ink mb-2">Semester per Selected Programme</label>
+                            <div id="programme-semesters-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                                 @foreach ($programmes as $programme)
                                     @php
                                         $selProgrammeIds = old('programmes', $course->programmes->pluck('id')->toArray());
-                                    @endphp
-                                    <option value="{{ $programme->id }}" {{ in_array($programme->id, $selProgrammeIds) ? 'selected' : '' }}>
-                                        {{ $programme->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <p class="text-xs text-slate-400 mt-1">Hold Ctrl/Cmd to select multiple programmes.</p>
-                        </div>
-
-                        <div class="mt-6">
-                            <label class="block text-sm font-medium text-ink mb-2">Semesters per Programme</label>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                                @foreach ($programmes as $programme)
-                                    @php
+                                        $isSelected = in_array($programme->id, $selProgrammeIds);
                                         $sel = $course->programmes->firstWhere('id', $programme->id);
                                         $selSemester = $sel ? ($sel->pivot->semester_id ? \App\Models\Semester::find($sel->pivot->semester_id)->name : '') : '';
                                     @endphp
-                                    <div>
+                                    <div class="prog-sem-card {{ !$isSelected ? 'hidden' : '' }}" data-prog="{{ $programme->id }}">
                                         <label for="prog-sem-{{ $programme->id }}" class="block text-xs font-medium text-slate-500 mb-1">{{ $programme->name }} – Semester</label>
                                         <input type="text" name="programme_semesters[{{ $programme->id }}]"
                                             id="prog-sem-{{ $programme->id }}"
@@ -160,13 +190,86 @@
 
 @push('scripts')
 <script>
-    document.querySelectorAll('select[data-search]').forEach(function (select) {
-        select.addEventListener('input', function () {
+    (function () {
+        const wrap = document.getElementById('programmes-multi-select');
+        if (!wrap) return;
+        const trigger = document.getElementById('programmes-select-trigger');
+        const tags = document.getElementById('programmes-select-tags');
+        const menu = document.getElementById('programmes-select-menu');
+        const search = document.getElementById('programmes-select-search');
+        const options = menu.querySelectorAll('.select-option');
+        const arrow = document.getElementById('programmes-select-arrow');
+        const selected = new Set();
+        const semSection = document.getElementById('programme-semesters-section');
+
+        // Pre-populate selected set from checked checkboxes
+        options.forEach(function (cb) {
+            if (cb.checked) selected.add(cb.dataset.value);
+        });
+
+        function renderTags() {
+            tags.innerHTML = '';
+            if (selected.size === 0) {
+                tags.innerHTML = '<span class="text-xs text-slate-400 italic">Select programmes…</span>';
+                semSection.classList.add('hidden');
+                document.querySelectorAll('.prog-sem-card').forEach(function (c) { c.classList.add('hidden'); });
+                return;
+            }
+            tags.innerHTML = '';
+            Array.from(selected).forEach(function (val) {
+                const opt = document.querySelector('.select-option[data-value="' + val + '"]');
+                const name = opt ? opt.closest('label').querySelector('span').textContent : val;
+                const tag = document.createElement('span');
+                tag.className = 'inline-flex items-center gap-1.5 px-2 py-1 bg-brand-100 text-brand-700 rounded-full text-xs font-medium border border-brand-200';
+                tag.innerHTML = name + '<button type="button" class="ml-1 hover:text-brand-900" data-remove="' + val + '">✕</button>';
+                tags.appendChild(tag);
+            });
+
+            document.querySelectorAll('.prog-sem-card').forEach(function (card) {
+                card.classList.toggle('hidden', !selected.has(card.dataset.prog));
+            });
+            semSection.classList.remove('hidden');
+        }
+
+        trigger.addEventListener('click', function () {
+            const open = menu.classList.toggle('hidden');
+            trigger.setAttribute('aria-expanded', String(!open));
+            if (!open) search.focus();
+        });
+
+        search.addEventListener('input', function () {
             const term = this.value.toLowerCase();
-            Array.from(this.options).forEach(function (option) {
-                option.style.display = option.value === '' || option.text.toLowerCase().includes(term) ? '' : 'none';
+            options.forEach(function (cb) {
+                const label = cb.closest('label');
+                label.style.display = label.dataset.name.includes(term) ? '' : 'none';
             });
         });
-    });
+
+        options.forEach(function (cb) {
+            cb.addEventListener('change', function () {
+                if (this.checked) selected.add(this.dataset.value);
+                else selected.delete(this.dataset.value);
+                renderTags();
+            });
+        });
+
+        tags.addEventListener('click', function (e) {
+            const btn = e.target.closest('button[data-remove]');
+            if (!btn) return;
+            const val = btn.dataset.remove;
+            selected.delete(val);
+            document.querySelector('.select-option[data-value="' + val + '"]').checked = false;
+            renderTags();
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!wrap.contains(e.target)) {
+                menu.classList.add('hidden');
+                trigger.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        renderTags();
+    })();
 </script>
 @endpush

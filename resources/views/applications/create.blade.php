@@ -5,8 +5,8 @@
     $selectClass = 'w-full px-4 py-3.5 rounded-xl border bg-white placeholder-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none transition';
     $err = fn ($field) => $errors->has($field) ? 'border-red-400' : 'border-slate-200';
     $programmes = \App\Models\Programme::orderBy('name')->get();
-    $levels = config('application.levels', []);
-    $certRequiredLevels = config('application.certificate_required_levels', []);
+    $levels = config('application.configuration.levels', []);
+    $certRequiredLevels = config('application.configuration.certificate_required_levels', []);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -208,7 +208,7 @@
                     </div>
 
                     <div>
-                        <label for="certificate" class="block text-sm font-medium mb-2">Certificate <span class="text-slate-400 font-normal">{{ in_array('400', array_keys(config('application.levels', []))) && in_array('400', config('application.certificate_required_levels', [])) ? '(required)' : '(optional)' }}</span></label>
+                        <label for="certificate" class="block text-sm font-medium mb-2">Certificate <span class="text-slate-400 font-normal">{{ in_array('400', array_keys(config('application.configuration.levels', []))) && in_array('400', config('application.configuration.certificate_required_levels', [])) ? '(required)' : '(optional)' }}</span></label>
                         <input id="certificate" type="file" name="certificate" accept=".pdf,.jpg,.jpeg,.png" class="{{ $err('certificate') }} block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-600 file:text-white hover:file:bg-brand-700">
                         @error('certificate') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>

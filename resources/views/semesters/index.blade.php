@@ -57,51 +57,68 @@
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-slate-200">
-                    @forelse ($semesters as $semester)
-                        <tr class="hover:bg-slate-50 transition-colors group">
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-400">{{ $loop->iteration }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-ink uppercase">{{ $semester->academicYear->year }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-ink">{{ $semester->name }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 uppercase font-medium">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
-                                    {{ $semester->semester_type === 'first' ? 'bg-brand-50 text-brand-700 border border-brand-100' : '' }}
-                                    {{ $semester->semester_type === 'second' ? 'bg-amber-50 text-amber-700 border border-amber-100' : '' }}
-                                    {{ $semester->semester_type === 'summer' ? 'bg-violet-50 text-violet-700 border border-violet-100' : '' }}">
-                                    {{ ucfirst($semester->semester_type) }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ $semester->start_date->format('M j, Y') }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ $semester->end_date->format('M j, Y') }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-                                    {{ $semester->is_active ? 'bg-brand-50 text-brand-700 border border-brand-100' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
-                                    {{ $semester->is_active ? 'Active' : 'Inactive' }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                <div class="flex items-center justify-end gap-2">
-                                    <a href="{{ route('semesters.show', $semester) }}" class="px-3 py-1.5 text-brand-600 bg-brand-50 rounded-lg text-xs font-medium hover:bg-brand-100 hover:text-brand-700 transition-colors whitespace-nowrap">
-                                        View
-                                    </a>
-                                    <a href="{{ route('semesters.edit', $semester) }}" class="px-3 py-1.5 text-amber-600 bg-amber-50 rounded-lg text-xs font-medium hover:bg-amber-100 hover:text-amber-700 transition-colors whitespace-nowrap">
-                                        Edit
-                                    </a>
-                                    @if (!$semester->is_active)
-                                        <form method="POST" action="{{ route('semesters.destroy', $semester) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this semester?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="px-3 py-1.5 text-red-600 bg-red-50 rounded-lg text-xs font-medium hover:bg-red-100 hover:text-red-700 transition-colors whitespace-nowrap">
-                                                Delete
-                                            </button>
-                                        </form>
-                                    @else
-                                        <button class="px-3 py-1.5 text-slate-400 bg-slate-100 rounded-lg text-xs font-medium cursor-not-allowed whitespace-nowrap" title="Deactivate before deleting">
-                                            Delete
-                                        </button>
-                                    @endif
-                                </div>
+                    @php
+                        $grouped = $semesters->groupBy('academicYear.year');
+                        $counter = 1;
+                    @endphp
+                    @foreach ($grouped as $yearName => $yearSemesters)
+                        <tr class="bg-brand-50/40">
+                            <td colspan="8" class="px-6 py-4">
+                                <span class="text-xs font-semibold text-brand-700 uppercase tracking-wide">{{ $yearName }}</span>
+                                @php $activeInYear = $yearSemesters->firstWhere('is_active'); @endphp
+                                @if ($activeInYear)
+                                    <span class="ml-3 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700 border border-brand-100">
+                                        Active: {{ $activeInYear->name }}
+                                    </span>
+                                @endif
                             </td>
                         </tr>
+                        @foreach ($yearSemesters as $semester)
+                            <tr class="hover:bg-slate-50 transition-colors group {{ $semester->is_active ? 'ring-1 ring-brand-200 bg-brand-50' : '' }}">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-400">{{ $counter++ }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 uppercase">{{ $semester->academicYear->year }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-ink">{{ $semester->name }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 uppercase font-medium">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
+                                        {{ $semester->semester_type === 'first' ? 'bg-brand-50 text-brand-700 border border-brand-100' : '' }}
+                                        {{ $semester->semester_type === 'second' ? 'bg-amber-50 text-amber-700 border border-amber-100' : '' }}
+                                        {{ $semester->semester_type === 'summer' ? 'bg-violet-50 text-violet-700 border border-violet-100' : '' }}">
+                                        {{ ucfirst($semester->semester_type) }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ $semester->start_date->format('M j, Y') }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ $semester->end_date->format('M j, Y') }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                        {{ $semester->is_active ? 'bg-brand-50 text-brand-700 border border-brand-100' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
+                                        {{ $semester->is_active ? 'Active' : 'Inactive' }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <div class="flex items-center justify-end gap-2">
+                                        <a href="{{ route('semesters.show', $semester) }}" class="px-3 py-1.5 text-brand-600 bg-brand-50 rounded-lg text-xs font-medium hover:bg-brand-100 hover:text-brand-700 transition-colors whitespace-nowrap">
+                                            View
+                                        </a>
+                                        <a href="{{ route('semesters.edit', $semester) }}" class="px-3 py-1.5 text-amber-600 bg-amber-50 rounded-lg text-xs font-medium hover:bg-amber-100 hover:text-amber-700 transition-colors whitespace-nowrap">
+                                            Edit
+                                        </a>
+                                        @if (!$semester->is_active)
+                                            <form method="POST" action="{{ route('semesters.destroy', $semester) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this semester?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="px-3 py-1.5 text-red-600 bg-red-50 rounded-lg text-xs font-medium hover:bg-red-100 hover:text-red-700 transition-colors whitespace-nowrap">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        @else
+                                            <button class="px-3 py-1.5 text-slate-400 bg-slate-100 rounded-lg text-xs font-medium cursor-not-allowed whitespace-nowrap" title="Deactivate before deleting">
+                                                Delete
+                                            </button>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
                     @empty
                         <tr>
                             <td colspan="8" class="px-6 py-12 text-center text-slate-400">
@@ -113,7 +130,7 @@
                                 @endif
                             </td>
                         </tr>
-                    @endforelse
+                    @endforeach
                 </tbody>
             </table>
         </div>

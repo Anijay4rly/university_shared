@@ -54,7 +54,7 @@ class ApplicationController extends Controller
         ]);
 
         $level = $request->input('level_applied');
-        $certRequired = collect(config('application.certificate_required_levels', []))->contains($level);
+        $certRequired = collect(config('application.configuration.certificate_required_levels', []))->contains($level);
 
         if ($certRequired && !$request->hasFile('certificate')) {
             return back()->withErrors(['certificate' => 'A certificate upload is required for ' . $level . ' level applications.'])->withInput();

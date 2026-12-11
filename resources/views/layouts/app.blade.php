@@ -361,8 +361,8 @@
         </header>
 
         <!-- Content -->
-        <main class="flex-1 overflow-y-auto scrollbar-thin">
-            <div class="p-4 sm:p-6 lg:p-8">
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <div class="flex-1 overflow-y-auto scrollbar-thin p-4 sm:p-6 lg:p-8">
                 @foreach (['success' => 'emerald', 'error' => 'red', 'status' => 'brand'] as $key => $tone)
                     @if (session($key))
                         <div class="mb-6 px-5 py-3.5 rounded-2xl border text-sm font-medium
@@ -378,6 +378,7 @@
             </div>
 
             @include('layouts.app-footer')
+        </main>
         </main>
     </div>
 </div>

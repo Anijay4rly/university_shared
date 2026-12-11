@@ -24,7 +24,7 @@ Route::get('/apply', [\App\Http\Controllers\ApplicationController::class, 'creat
 Route::post('/apply', [\App\Http\Controllers\ApplicationController::class, 'store'])->name('apply.store');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::prefix('users')->name('users.')->group(function () {
         Route::get('/', [\App\Http\Controllers\UsersController::class, 'index'])->name('index');
@@ -135,6 +135,17 @@ Route::middleware('auth')->group(function () {
         Route::get('/{grade}/edit', [\App\Http\Controllers\GradeController::class, 'edit'])->name('edit');
         Route::put('/{grade}', [\App\Http\Controllers\GradeController::class, 'update'])->name('update');
         Route::delete('/{grade}', [\App\Http\Controllers\GradeController::class, 'destroy'])->name('destroy');
+    });
+
+    // Education level management (NTA 4, 5, 6, 7) bound to grades
+    Route::prefix('education-levels')->name('education-levels.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\EducationLevelController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\EducationLevelController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\EducationLevelController::class, 'store'])->name('store');
+        Route::get('/{level}', [\App\Http\Controllers\EducationLevelController::class, 'show'])->name('show');
+        Route::get('/{level}/edit', [\App\Http\Controllers\EducationLevelController::class, 'edit'])->name('edit');
+        Route::put('/{level}', [\App\Http\Controllers\EducationLevelController::class, 'update'])->name('update');
+        Route::delete('/{level}', [\App\Http\Controllers\EducationLevelController::class, 'destroy'])->name('destroy');
     });
 
     // Academic year management

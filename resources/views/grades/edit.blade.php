@@ -25,9 +25,25 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
+                    <label class="block text-sm font-medium text-ink mb-1">Education Level <span class="text-red-500">*</span></label>
+                    <select name="education_level_id" required class="form-input w-full">
+                        <option value="">Select level</option>
+                        @php $levels = \App\Models\EducationLevel::orderBy('level')->get(); @endphp
+                        @foreach ($levels as $level)
+                            <option value="{{ $level->id }}" {{ old('education_level_id', $grade->education_level_id) == $level->id ? 'selected' : '' }}>
+                                {{ $level->name }} ({{ $level->code }})
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('education_level_id')
+                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
                     <label class="block text-sm font-medium text-ink mb-1">Grade <span class="text-red-500">*</span></label>
                     <input type="text" name="grade" value="{{ old('grade', $grade->grade) }}" required
-                        class="form-input w-full" placeholder="e.g. A, B+, C-">
+                        class="form-input w-full uppercase" placeholder="e.g. A, B+, C-">
                     @error('grade')
                         <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                     @enderror

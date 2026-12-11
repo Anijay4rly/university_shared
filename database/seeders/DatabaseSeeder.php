@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             UserRoleSeeder::class,
             DepartmentSeeder::class,
+            EducationLevelSeeder::class,
             ProgrammeSeeder::class,
             CourseSeeder::class,
             CourseProgrammeSeeder::class,

@@ -26,6 +26,7 @@ class GradeController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            'education_level_id' => 'required|exists:education_levels,id',
             'grade'           => 'required|string|max:10|unique:grades,grade',
             'minimum_points'  => 'required|numeric|min:0',
             'maximum_points'  => 'required|numeric|min:0',
@@ -38,6 +39,7 @@ class GradeController extends Controller
         }
 
         Grade::create([
+            'education_level_id' => $request->education_level_id,
             'grade'           => strtoupper(trim($request->grade)),
             'minimum_points'  => $request->minimum_points,
             'maximum_points'  => $request->maximum_points,
@@ -59,9 +61,12 @@ class GradeController extends Controller
     public function update(Request $request, Grade $grade)
     {
         $request->validate([
+            'education_level_id' => 'required|exists:education_levels,id',
             'grade'           => 'required|string|max:10|unique:grades,grade,' . $grade->id,
             'minimum_points'  => 'required|numeric|min:0',
             'maximum_points'  => 'required|numeric|min:0',
+        ], [
+            'minimum_points.less_than_or_equal' => 'Minimum points must be less than or equal to maximum points.',
         ]);
 
         if ($request->minimum_points > $request->maximum_points) {
@@ -69,6 +74,7 @@ class GradeController extends Controller
         }
 
         $grade->update([
+            'education_level_id' => $request->education_level_id,
             'grade'           => strtoupper(trim($request->grade)),
             'minimum_points'  => $request->minimum_points,
             'maximum_points'  => $request->maximum_points,

@@ -52,6 +52,7 @@
                     $link('Departments', 'departments.index'),
                     $link('Programmes', 'programmes.index'),
                     $link('Courses', 'courses.index'),
+                    $link('Education Levels', 'education-levels.index'),
                     $link('Grades', 'grades.index'),
                 ],
             ],

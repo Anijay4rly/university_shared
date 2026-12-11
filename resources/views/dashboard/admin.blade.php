@@ -48,16 +48,12 @@
 <!-- ===== Stat cards ===== -->
 <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
     @foreach ($cards as [$label, $value, $route, $tone, $icon])
-        <a href="{{ Route::has($route) ? route($route) : '#' }}" class="group relative overflow-hidden">
-            <div class="bg-slate-900/90 p-5 rounded-2xl mb-4 border border-white/10 backdrop-blur-sm group-hover:border-brand-500/30 transition-colors">
-                <div class="flex items-start justify-between">
-                    <span class="grid place-items-center w-11 h-11 rounded-xl {{ str_replace('text-', 'border-', $tones[$tone]) }} {{ $tones[$tone] }}">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $icon }}"/></svg>
-                    </span>
-                    <div class="w-8 h-8 rounded-xl bg-brand-500/10 flex items-center justify-center absolute top-4 right-4 group-hover:bg-brand-500/20 transition-colors">
-                        <svg class="w-3 h-3 text-brand-600 group-hover:text-brand-700 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                    </div>
-                </div>
+        <a href="{{ Route::has($route) ? route($route) : '#' }}" class="group stat-card p-5 lg:p-6 hover:shadow-lg hover:-translate-y-0.5 transition-all">
+            <div class="flex items-start justify-between mb-4">
+                <span class="grid place-items-center w-11 h-11 rounded-xl {{ $tones[$tone] }} {{ $tones[$tone] ? '' : '' }}">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $icon }}"/></svg>
+                </span>
+                <svg class="w-4 h-4 text-slate-300 group-hover:text-brand-500 group-hover:translate-x-0.5 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </div>
             <p class="text-2xl lg:text-3xl font-extrabold tracking-tight tabular-nums text-ink">{{ number_format($value) }}</p>
             <p class="text-sm text-slate-500 mt-1">{{ $label }}</p>

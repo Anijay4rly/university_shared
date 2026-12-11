@@ -3,7 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Application;
+use App\Models\Role;
+use App\Models\Student;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class ApplicationController extends Controller
 {
@@ -148,6 +153,58 @@ class ApplicationController extends Controller
 
         return redirect()->route('applications.index')
             ->with('success', 'Application status updated.');
+    }
+
+    /**
+     * Convert an accepted application into a registered student.
+     * Creates (or reuses) the user account, assigns the Student role,
+     * and creates the Student record from the application data.
+     */
+    public function convertToStudent(Request $request, Application $application)
+    {
+        if ($application->status !== 'accepted') {
+            return back()->withErrors(['application' => 'Only accepted applications can be converted to students.']);
+        }
+
+        if (Student::where('user_id', $application->user_id)->exists()) {
+            return back()->withErrors(['application' => 'This applicant is already registered as a student.']);
+        }
+
+        $user = $application->user;
+        if (!$user) {
+            $user = User::where('email', $application->email)->first();
+        }
+        if (!$user) {
+            $user = User::create([
+                'name'     => trim($application->first_name . ' ' . $application->last_name),
+                'email'    => $application->email,
+                'password' => Hash::make(Str::random(16)),
+            ]);
+        }
+
+        $studentRole = Role::where('slug', 'student')->first();
+        if ($studentRole && !$user->roles->contains($studentRole->id)) {
+            $user->roles()->attach($studentRole->id);
+        }
+
+        $programme = $application->programme;
+        $studentId = 'STU-' . now()->year . '-' . str_pad(Student::count() + 1, 4, '0', STR_PAD_LEFT);
+
+        $student = Student::create([
+            'user_id'       => $user->id,
+            'student_id'    => $studentId,
+            'course'        => $programme?->name ?? $application->level_applied ?? 'General',
+            'level'         => $application->level_applied ?? '100',
+            'department'    => $programme?->department?->name,
+            'date_of_birth' => $application->date_of_birth,
+            'phone'         => $application->phone,
+            'address'       => $application->address,
+        ]);
+
+        $application->update(['user_id' => $user->id]);
+
+        return redirect()->route('students.show', $student)
+            ->with('success', 'Applicant registered as student ' . $studentId . '.');
     }
 
     /**

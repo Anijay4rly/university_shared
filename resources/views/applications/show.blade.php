@@ -153,11 +153,22 @@
             </div>
         </div>
 
-        <!-- Right Column: Quick Actions -->
+            <!-- Right Column: Quick Actions -->
         <div class="lg:col-span-1 space-y-6">
             <div class="card-section">
                 <h3 class="text-lg font-bold text-ink mb-4">Application Actions</h3>
                 <div class="space-y-3">
+                    @if ($application->status === 'accepted')
+                        <form method="POST" action="{{ route('applications.convert-to-student', $application) }}" onsubmit="return confirm('Register this applicant as a student? This creates a user account and student record.')" class="w-full">
+                            @csrf
+                            <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-brand-600 text-white font-medium rounded-xl hover:bg-brand-700 transition-colors text-center shadow-sm shadow-brand-600/20">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
+                                Register as Student
+                            </button>
+                        </form>
+                    @else
+                        <p class="text-xs text-slate-400 text-center py-2">Accept the application to enable registration as a student.</p>
+                    @endif
                     <form method="POST" action="{{ route('applications.destroy', $application) }}" onsubmit="return confirm('Are you sure you want to delete this application?')" class="w-full">
                         @csrf
                         @method('DELETE')

@@ -175,7 +175,7 @@
                                         class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none @error("programme_semesters.{$programme->id}") !border-red-400 @enderror">
                                         <option value="">— Select semester —</option>
                                         @foreach ($semesters as $semester)
-                                            <option value="{{ $semester->id }}" {{ (string) $current === (string) $semester->id ? 'selected' : '' }}>{{ $semester->name }}</option>
+                                            <option value="{{ $semester->id }}" {{ (string) $current === (string) $semester->id ? 'selected' : '' }}>{{ $semester->academicYear->year }} – {{ $semester->name }}@if (!empty($semester->semester_type)) ({{ ucfirst($semester->semester_type) }})@endif</option>
                                         @endforeach
                                     </select>
                                     @error("programme_semesters.{$programme->id}") <p class="form-error">{{ $message }}</p> @enderror

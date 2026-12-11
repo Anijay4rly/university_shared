@@ -96,6 +96,16 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{result}', [\App\Http\Controllers\ResultController::class, 'destroy'])->name('destroy');
     });
 
+    Route::prefix('departments')->name('departments.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\DepartmentController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\DepartmentController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\DepartmentController::class, 'store'])->name('store');
+        Route::get('/{department}', [\App\Http\Controllers\DepartmentController::class, 'show'])->name('show');
+        Route::get('/{department}/edit', [\App\Http\Controllers\DepartmentController::class, 'edit'])->name('edit');
+        Route::put('/{department}', [\App\Http\Controllers\DepartmentController::class, 'update'])->name('update');
+        Route::delete('/{department}', [\App\Http\Controllers\DepartmentController::class, 'destroy'])->name('destroy');
+    });
+
     // Admin application management (auth required)
     Route::prefix('applications')->name('applications.')->group(function () {
         Route::get('/', [\App\Http\Controllers\ApplicationController::class, 'index'])->name('index');

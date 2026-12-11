@@ -10,9 +10,15 @@ class DepartmentController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $search = $request->input('search');
+        $departments = Department::search($search)
+            ->latest()
+            ->paginate(10)
+            ->appends(['search' => $search]);
+
+        return view('departments.index', compact('departments', 'search'));
     }
 
     /**
@@ -20,7 +26,7 @@ class DepartmentController extends Controller
      */
     public function create()
     {
-        //
+        return view('departments.create');
     }
 
     /**
@@ -28,7 +34,22 @@ class DepartmentController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'name'        => 'required|string|max:255|unique:departments,name',
+            'code'        => 'required|string|max:20|unique:departments,code',
+            'description' => 'nullable|string',
+            'is_active'   => 'nullable|boolean',
+        ]);
+
+        Department::create([
+            'name'        => $request->name,
+            'code'        => $request->code,
+            'description' => $request->description,
+            'is_active'   => $request->boolean('is_active', true),
+        ]);
+
+        return redirect()->route('departments.index')
+            ->with('success', 'Department created successfully.');
     }
 
     /**
@@ -36,7 +57,9 @@ class DepartmentController extends Controller
      */
     public function show(Department $department)
     {
-        //
+        $department->load(['students', 'workers']);
+
+        return view('departments.show', compact('department'));
     }
 
     /**
@@ -44,7 +67,7 @@ class DepartmentController extends Controller
      */
     public function edit(Department $department)
     {
-        //
+        return view('departments.edit', compact('department'));
     }
 
     /**
@@ -52,7 +75,22 @@ class DepartmentController extends Controller
      */
     public function update(Request $request, Department $department)
     {
-        //
+        $request->validate([
+            'name'        => 'required|string|max:255|unique:departments,name,' . $department->id,
+            'code'        => 'required|string|max:20|unique:departments,code,' . $department->id,
+            'description' => 'nullable|string',
+            'is_active'   => 'nullable|boolean',
+        ]);
+
+        $department->update([
+            'name'        => $request->name,
+            'code'        => $request->code,
+            'description' => $request->description,
+            'is_active'   => $request->boolean('is_active', true),
+        ]);
+
+        return redirect()->route('departments.index')
+            ->with('success', 'Department updated successfully.');
     }
 
     /**
@@ -60,6 +98,9 @@ class DepartmentController extends Controller
      */
     public function destroy(Department $department)
     {
-        //
+        $department->delete();
+
+        return redirect()->route('departments.index')
+            ->with('success', 'Department deleted successfully.');
     }
 }

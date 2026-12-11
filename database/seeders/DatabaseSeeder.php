@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             RolePermissionSeeder::class,
             UserRoleSeeder::class,
+            DepartmentSeeder::class,
             StudentSeeder::class,
             WorkerSeeder::class,
             ResultSeeder::class,

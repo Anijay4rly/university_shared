@@ -33,11 +33,13 @@ class PermissionController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            "name" => "required|unique:permissions",
+            "name" => "required|string|max:255|unique:permissions,name",
+            "slug" => "required|string|max:255|unique:permissions,slug",
         ]);
 
         Permission::create([
             "name" => $request->name,
+            "slug" => $request->slug,
         ]);
 
         return redirect()->route("permissions.index")
@@ -49,7 +51,9 @@ class PermissionController extends Controller
      */
     public function show(Permission $permission)
     {
-        //
+        $permission->load('roles');
+
+        return view('permissions.show', compact('permission'));
     }
 
     /**
@@ -57,7 +61,7 @@ class PermissionController extends Controller
      */
     public function edit(Permission $permission)
     {
-        //
+        return view('permissions.edit', compact('permission'));
     }
 
     /**
@@ -65,7 +69,18 @@ class PermissionController extends Controller
      */
     public function update(Request $request, Permission $permission)
     {
-        //
+        $request->validate([
+            "name" => "required|string|max:255|unique:permissions,name," . $permission->id,
+            "slug" => "required|string|max:255|unique:permissions,slug," . $permission->id,
+        ]);
+
+        $permission->update([
+            "name" => $request->name,
+            "slug" => $request->slug,
+        ]);
+
+        return redirect()->route("permissions.index")
+            ->with("success", "Permission updated successfully");
     }
 
     /**

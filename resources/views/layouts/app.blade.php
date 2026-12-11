@@ -84,17 +84,14 @@
         .form-error {
             @apply mt-1 text-xs text-red-600;
         }
-        .btn {
-            @apply inline-flex items-center justify-center gap-2 px-5 py-3 font-medium rounded-xl text-sm transition-all duration-200 disabled:opacity-60 disabled:pointer-events-none;
-        }
         .btn-primary {
-            @apply btn bg-brand-600 text-white shadow-sm shadow-brand-600/20 hover:bg-brand-700 hover:shadow-brand-600/30;
+            @apply inline-flex items-center justify-center gap-2 px-5 py-3 font-medium rounded-xl text-sm bg-brand-600 text-white shadow-sm shadow-brand-600/20 hover:bg-brand-700 hover:shadow-brand-600/30 transition-all duration-200 disabled:opacity-60 disabled:pointer-events-none;
         }
         .btn-secondary {
-            @apply btn border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-ink;
+            @apply inline-flex items-center justify-center gap-2 px-5 py-3 font-medium rounded-xl text-sm border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-ink transition-all duration-200 disabled:opacity-60 disabled:pointer-events-none;
         }
         .btn-danger {
-            @apply btn border border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700;
+            @apply inline-flex items-center justify-center gap-2 px-5 py-3 font-medium rounded-xl text-sm border border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 transition-all duration-200 disabled:opacity-60 disabled:pointer-events-none;
         }
         .badge {
             @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border;

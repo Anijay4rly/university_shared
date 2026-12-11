@@ -27,7 +27,7 @@
         </div>
     @endif
 
-    <div class="max-w-3xl">
+    <div class="max-w-6xl">
         <form method="POST" action="{{ route('courses.update', $course) }}">
             @csrf
             @method('PUT')

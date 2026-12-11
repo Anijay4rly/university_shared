@@ -12,155 +12,148 @@
                 <p class="section-subtitle">Add a new university staff member.</p>
             </div>
             <a href="{{ route('workers.index') }}" class="btn-secondary">
-                <span>←</span> Back to Workers
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to list</span>
             </a>
         </div>
     </div>
 
-    @if ($errors->any())
-        <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 text-sm">
-            <ul class="list-disc list-inside space-y-1">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    <div class="stat-card form-card">
+        @if ($errors->any())
+            <div class="form-alert-error">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-    <div class="max-w-2xl">
-        <form method="POST" action="{{ route('workers.store') }}">
+        <form method="POST" action="{{ route('workers.store') }}" enctype="multipart/form-data">
             @csrf
 
-            <div class="card-section mb-6">
-                <div class="card-section-title">
-                    <div class="card-icon bg-brand-50 text-brand-600">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                    </div>
-                    <div>
-                        <h2 class="font-bold text-ink text-lg">User Account</h2>
-                        <p class="text-xs text-slate-500">Link this worker to a system user.</p>
-                    </div>
-                </div>
-
-                <div>
-                    <label for="user_id" class="form-label">User Account</label>
-                    <select name="user_id" id="user_id" required
-                        class="form-input {{ $errors->has('user_id') ? 'border-red-400' : '' }}">
-                        <option value="">Select a user</option>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="user_id" class="form-label">User Account <span class="req">*</span></label>
+                    <select id="user_id" name="user_id" required class="form-control {{ $errors->has('user_id') ? 'is-invalid' : '' }}">
+                        <option value="">-- Select User --</option>
                         @foreach ($users as $user)
-                            <option value="{{ $user->id }}">{{ $user->name }} - {{ $user->email }}</option>
+                            <option value="{{ $user->id }}" {{ (string) old('user_id') === (string) $user->id ? 'selected' : '' }}>
+                                {{ $user->name }} ({{ $user->email }})
+                            </option>
                         @endforeach
                     </select>
-                    @error('user_id')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div class="space-y-2">
-                    <label for="employee_id" class="form-label">Employee ID</label>
-                    <input type="text" name="employee_id" id="employee_id" required
-                        value="{{ old('employee_id') }}"
-                        class="form-input {{ $errors->has('employee_id') ? 'border-red-400' : '' }}"
-                        placeholder="e.g. EMP2024001">
-                    @error('employee_id')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
+                    @error('user_id') <div class="form-error">{{ $message }}</div> @enderror
                 </div>
 
-                <div class="space-y-2">
-                    <label for="department" class="form-label">Department</label>
-                    <input type="text" name="department" id="department" required
-                        value="{{ old('department') }}"
-                        class="form-input {{ $errors->has('department') ? 'border-red-400' : '' }}"
-                        placeholder="e.g. ICT, Finance, Registry">
-                    @error('department')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
+                <div class="form-group">
+                    <label for="employee_id" class="form-label">Employee ID <span class="req">*</span></label>
+                    <input id="employee_id" type="text" name="employee_id" required value="{{ old('employee_id') }}"
+                           placeholder="e.g. EMP-001"
+                           class="form-control {{ $errors->has('employee_id') ? 'is-invalid' : '' }}">
+                    @error('employee_id') <div class="form-error">{{ $message }}</div> @enderror
                 </div>
 
-                <div class="space-y-2">
-                    <label for="position" class="form-label">Position</label>
-                    <input type="text" name="position" id="position" required
-                        value="{{ old('position') }}"
-                        class="form-input {{ $errors->has('position') ? 'border-red-400' : '' }}"
-                        placeholder="e.g. System Administrator">
-                    @error('position')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
+                <div class="form-group">
+                    <label for="department" class="form-label">Department <span class="req">*</span></label>
+                    <input id="department" type="text" name="department" required value="{{ old('department') }}"
+                           placeholder="e.g. Computer Science"
+                           class="form-control {{ $errors->has('department') ? 'is-invalid' : '' }}">
+                    @error('department') <div class="form-error">{{ $message }}</div> @enderror
                 </div>
 
-                <div class="space-y-2">
+                <div class="form-group">
+                    <label for="position" class="form-label">Position <span class="req">*</span></label>
+                    <input id="position" type="text" name="position" required value="{{ old('position') }}"
+                           placeholder="e.g. Lecturer / ICT Officer"
+                           class="form-control {{ $errors->has('position') ? 'is-invalid' : '' }}">
+                    @error('position') <div class="form-error">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="form-group">
+                    <label for="contract_duration" class="form-label">Contract Duration</label>
+                    <input id="contract_duration" type="text" name="contract_duration" list="contractDurationOptions"
+                           value="{{ old('contract_duration') }}"
+                           placeholder="e.g. 2 Years or Permanent"
+                           class="form-control {{ $errors->has('contract_duration') ? 'is-invalid' : '' }}">
+                    <datalist id="contractDurationOptions">
+                        <option value="6 Months">
+                        <option value="1 Year">
+                        <option value="2 Years">
+                        <option value="3 Years">
+                        <option value="5 Years">
+                        <option value="Permanent">
+                    </datalist>
+                    @error('contract_duration') <div class="form-error">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="form-group">
+                    <label for="passport" class="form-label">Passport</label>
+                    <input id="passport" type="file" name="passport"
+                           accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                           class="form-control {{ $errors->has('passport') ? 'is-invalid' : '' }}"
+                           style="padding-top:6px;">
+                    <div class="text-xs text-slate-500">PDF, JPG, PNG, DOC, DOCX (max 5 MB).</div>
+                    @error('passport') <div class="form-error">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="form-group">
+                    <label for="certificate" class="form-label">Upload Certificate</label>
+                    <input id="certificate" type="file" name="certificate"
+                           accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                           class="form-control {{ $errors->has('certificate') ? 'is-invalid' : '' }}"
+                           style="padding-top:6px;">
+                    <div class="text-xs text-slate-500">PDF, JPG, PNG, DOC, DOCX (max 5 MB).</div>
+                    @error('certificate') <div class="form-error">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="form-group">
                     <label for="phone" class="form-label">Phone</label>
-                    <input type="text" name="phone" id="phone"
-                        value="{{ old('phone') }}"
-                        class="form-input {{ $errors->has('phone') ? 'border-red-400' : '' }}"
-                        placeholder="e.g. +234 800 000 0000">
-                    @error('phone')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
+                    <input id="phone" type="text" name="phone" value="{{ old('phone') }}"
+                           placeholder="e.g. +255700000000"
+                           class="form-control {{ $errors->has('phone') ? 'is-invalid' : '' }}">
+                    @error('phone') <div class="form-error">{{ $message }}</div> @enderror
                 </div>
 
-                <div class="space-y-2">
-                    <label for="hire_date" class="form-label">Hire Date</label>
-                    <input type="date" name="hire_date" id="hire_date"
-                        value="{{ old('hire_date') }}"
-                        class="form-input {{ $errors->has('hire_date') ? 'border-red-400' : '' }}">
-                    @error('hire_date')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="space-y-2">
+                <div class="form-group">
                     <label for="salary" class="form-label">Salary</label>
-                    <input type="text" name="salary" id="salary"
-                        value="{{ old('salary') }}"
-                        class="form-input {{ $errors->has('salary') ? 'border-red-400' : '' }}"
-                        placeholder="e.g. 500000.00">
-                    @error('salary')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
-                </div>
-            </div>
-
-            <div class="card-section mt-6">
-                <div class="card-section-title">
-                    <div class="card-icon bg-amber-50 text-amber-600">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                    </div>
-                    <div>
-                        <h2 class="font-bold text-ink text-lg">Contact Information</h2>
-                        <p class="text-xs text-slate-500">Address and date of birth.</p>
-                    </div>
+                    <input id="salary" type="number" step="0.01" name="salary" value="{{ old('salary') }}"
+                           placeholder="0.00"
+                           class="form-control {{ $errors->has('salary') ? 'is-invalid' : '' }}">
+                    @error('salary') <div class="form-error">{{ $message }}</div> @enderror
                 </div>
 
-                <div class="space-y-2">
-                    <label for="address" class="form-label">Address</label>
-                    <textarea name="address" id="address" rows="3"
-                        class="form-input {{ $errors->has('address') ? 'border-red-400' : '' }}">{{ old('address') }}</textarea>
-                    @error('address')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="space-y-2">
+                <div class="form-group">
                     <label for="date_of_birth" class="form-label">Date of Birth</label>
-                    <input type="date" name="date_of_birth" id="date_of_birth"
-                        value="{{ old('date_of_birth') }}"
-                        class="form-input {{ $errors->has('date_of_birth') ? 'border-red-400' : '' }}">
-                    @error('date_of_birth')
-                        <p class="form-error">{{ $message }}</p>
-                    @enderror
+                    <input id="date_of_birth" type="date" name="date_of_birth" value="{{ old('date_of_birth') }}"
+                           class="form-control {{ $errors->has('date_of_birth') ? 'is-invalid' : '' }}">
+                    @error('date_of_birth') <div class="form-error">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="form-group">
+                    <label for="hire_date" class="form-label">Hire Date</label>
+                    <input id="hire_date" type="date" name="hire_date" value="{{ old('hire_date') }}"
+                           class="form-control {{ $errors->has('hire_date') ? 'is-invalid' : '' }}">
+                    @error('hire_date') <div class="form-error">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="form-group">
+                    <label for="address" class="form-label">Address</label>
+                    <input id="address" type="text" name="address" value="{{ old('address') }}"
+                           placeholder="Physical or postal address"
+                           class="form-control {{ $errors->has('address') ? 'is-invalid' : '' }}">
+                    @error('address') <div class="form-error">{{ $message }}</div> @enderror
                 </div>
             </div>
 
-            <div class="section-actions">
+            <div class="form-actions">
                 <a href="{{ route('workers.index') }}" class="btn-secondary">
-                    Cancel
+                    <i class="fas fa-times"></i>
+                    <span>Cancel</span>
                 </a>
                 <button type="submit" class="btn-primary">
-                    Create Worker
+                    <i class="fas fa-save"></i>
+                    <span>Save Worker</span>
                 </button>
             </div>
         </form>

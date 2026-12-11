@@ -55,4 +55,40 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function hasRoleName(array $names): bool
+    {
+        $lowerNames = array_map(fn ($n) => strtolower($n), $names);
+        return $this->roles->contains(function ($role) use ($lowerNames) {
+            $slug = strtolower((string) ($role->slug ?? ''));
+            $name = strtolower((string) ($role->name ?? ''));
+            return in_array($slug, $lowerNames, true) || in_array($name, $lowerNames, true);
+        });
+    }
+
+    public function hasPermissionSlug(string $slug): bool
+    {
+        $target = strtolower($slug);
+        foreach ($this->roles as $role) {
+            if (method_exists($role, 'permissions')) {
+                $perms = $role->permissions;
+                if ($perms && $perms->contains(function ($perm) use ($target) {
+                    $pSlug = strtolower((string) ($perm->slug ?? ''));
+                    $pName = strtolower((string) ($perm->name ?? ''));
+                    return $pSlug === $target || $pName === $target;
+                })) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public function canAccessActivityLogs(): bool
+    {
+        return $this->hasRoleName(['admin', 'super-admin', 'super admin', 'administrator'])
+            || $this->hasPermissionSlug('view-activity-logs')
+            || $this->hasPermissionSlug('activity-logs.view')
+            || $this->hasPermissionSlug('manage-settings');
+    }
 }

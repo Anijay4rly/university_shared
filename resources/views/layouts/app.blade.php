@@ -1,465 +1,279 @@
-@php
-    $appName = config('app.name', 'Laravel');
-    $user = auth()->user();
-    $roleName = $user ? ($user->roles->first()->name ?? null) : null;
-
-    // Role-based sidebar visibility
-    $allowedRoutes = match ($roleName) {
-        'Student', 'Applicant' => ['dashboard', 'applications.*'],
-        default => null, // null = show all
-    };
-
-    // Sidebar navigation — edit route names to match your routes/web.php.
-    // Items whose route doesn't exist are skipped automatically.
-    $navGroups = [
-        'Main' => [
-            ['label' => 'Dashboard', 'route' => 'dashboard', 'match' => 'dashboard',
-             'icon' => 'M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10-3a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z'],
-            ['label' => 'Applications', 'route' => 'applications.index', 'match' => 'applications.*',
-             'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
-        ],
-        'Records' => [
-            ['label' => 'Results', 'route' => 'results.index', 'match' => 'results.*',
-             'icon' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 012-2z'],
-        ],
-        'Access control' => [
-            ['label' => 'Access Control', 'route' => 'users.index', 'match' => 'users.*',
-             'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'],
-        ],
-        'Configuration' => [
-            ['label' => 'Departments', 'route' => 'departments.index', 'match' => 'departments.*',
-             'icon' => 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4'],
-            ['label' => 'Programmes', 'route' => 'programmes.index', 'match' => 'programmes.*',
-             'icon' => 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 012-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10'],
-            ['label' => 'Courses', 'route' => 'courses.index', 'match' => 'courses.*',
-             'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
-            ['label' => 'Grades', 'route' => 'grades.index', 'match' => 'grades.*',
-             'icon' => 'M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 013.138-3.138z'],
-            ['label' => 'Academic Years', 'route' => 'academic-years.index', 'match' => 'academic-years.*',
-             'icon' => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'],
-            ['label' => 'Semesters', 'route' => 'semesters.index', 'match' => 'semesters.*',
-             'icon' => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'],
-            ['label' => 'Education Levels', 'route' => 'education-levels.index', 'match' => 'education-levels.*',
-             'icon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
-            ['label' => 'Integrations', 'route' => 'integrations.index', 'match' => 'integrations.*',
-             'icon' => 'M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 011 1v-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z'],
-        ],
-    ];
-
-    // Filter nav items by role
-    if ($allowedRoutes) {
-        $filtered = [];
-        foreach ($navGroups as $group => $items) {
-            $filteredItems = array_filter($items, fn ($item) => in_array($item['match'], $allowedRoutes, true));
-            if (!empty($filteredItems)) {
-                $filtered[$group] = array_values($filteredItems);
-            }
-        }
-        $navGroups = $filtered;
-    }
-
-    // Only render groups whose routes exist
-    $navGroups = array_filter($navGroups, fn ($items) => collect($items)->contains(fn ($item) => Route::has(str_replace('.*', '', $item['route']))));
-
-    $initials = $user
-        ? collect(explode(' ', trim($user->name)))->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->join('')
-        : '?';
-
-    $hour = now()->hour;
-    $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
-@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
+<html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ isset($title) ? $title . ' | ' . $appName : $appName }}</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <script>
-        // Restore collapsed sidebar before paint (desktop only)
-        try { if (localStorage.getItem('sidebar-collapsed') === '1') document.documentElement.dataset.collapsed = '1'; } catch (e) {}
-    </script>
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['"Instrument Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
-                    colors: {
-                        brand: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a' },
-                        ink: '#0f172a',
-                    },
-                }
-            }
-        }
-    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', $title ?? 'University Portal')</title>
+    <link rel="stylesheet" href="{{ asset('fontawesome/css/all.min.css') }}">
     <style>
-        /* ---------- Scrollbars ---------- */
-        .scrollbar-thin::-webkit-scrollbar { width: 6px; }
-        .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-        .scrollbar-dark::-webkit-scrollbar { width: 6px; }
-        .scrollbar-dark::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 9999px; }
-
-        /* ---------- Collapsed sidebar (desktop) ---------- */
-        @media (min-width: 1024px) {
-            #sidebar { transition: width .25s ease; }
-            html[data-collapsed] #sidebar { width: 5rem; }
-            html[data-collapsed] .sidebar-label,
-            html[data-collapsed] .sidebar-group-label,
-            html[data-collapsed] .sidebar-user-info { display: none; }
-            html[data-collapsed] .sidebar-link,
-            html[data-collapsed] .sidebar-brand,
-            html[data-collapsed] .sidebar-user { justify-content: center; }
-            html[data-collapsed] .sidebar-group { padding-top: .5rem; border-top: 1px solid rgba(255,255,255,.06); }
-            html[data-collapsed] .sidebar-group:first-child { border-top: 0; }
-            html[data-collapsed] #collapse-icon { transform: rotate(180deg); }
+        :root {
+            --bg-main: #f4f6f9;
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --accent: #3b82f6;
+            --text-light: #e2e8f0;
+            --text-muted: #94a3b8;
+            --sidebar-w: 225px;
+            --sidebar-collapsed: 68px;
         }
 
-        /* ---------- Shared page helpers ---------- */
-        .stat-card {
-            background: #fff; border-radius: 1rem; border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 2px rgba(15,23,42,.04);
-        }
-        .section-header { margin-bottom: 2rem; }
-        .section-title { font-size: 1.5rem; font-weight: 800; color: #0f172a; letter-spacing: -0.025em; line-height: 1.2; }
-        .section-subtitle { color: #64748b; margin-top: .25rem; font-size: .875rem; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { display: flex; background: var(--bg-main); min-height: 100vh; color: #1e293b; overflow-x: hidden; }
+
+        /* Font Awesome & SVG sizing */
+        i.fas, i.far, i.fab, i.fa { font-size: 0.95rem !important; line-height: 1 !important; }
+        .content-area svg { width: 16px !important; height: 16px !important; max-width: 16px !important; max-height: 16px !important; display: inline-block; flex-shrink: 0; }
+        .content-area td svg.h-12, .content-area td svg.w-12 { width: 36px !important; height: 36px !important; max-width: 36px !important; max-height: 36px !important; margin: 0 auto 8px auto; }
+
+        /* Sidebar */
+        .sidebar { width: var(--sidebar-w); background: var(--sidebar-bg); color: var(--text-light); display: flex; flex-direction: column; transition: width 0.22s ease; position: fixed; top: 0; left: 0; height: 100vh; z-index: 100; }
+        .sidebar.collapsed { width: var(--sidebar-collapsed); }
+        .brand { height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border-bottom: 1px solid #1e293b; }
+        .brand-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.95rem; color: #fff; text-decoration: none; white-space: nowrap; }
+        .brand-logo i { color: var(--accent); width: 20px; text-align: center; }
+        .toggle-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; }
+        .toggle-btn:hover { color: #fff; background: var(--sidebar-hover); }
+        .nav-list { list-style: none; padding: 10px 8px; flex: 1; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+        .nav-link { display: flex; align-items: center; gap: 12px; padding: 9px 12px; color: var(--text-muted); text-decoration: none; border-radius: 8px; font-size: 0.88rem; font-weight: 500; white-space: nowrap; }
+        .nav-link i { width: 20px; text-align: center; flex-shrink: 0; }
+        .nav-link:hover { background: var(--sidebar-hover); color: #fff; }
+        .nav-link.active { background: var(--accent); color: #fff; }
+        .sidebar.collapsed .label-text, .sidebar.collapsed .brand-logo { display: none; }
+        .sidebar.collapsed .brand { justify-content: center; padding: 0; }
+        .sidebar.collapsed .nav-link { justify-content: center; padding: 10px; }
+        .sidebar-footer { padding: 10px 8px; border-top: 1px solid #1e293b; }
+        .logout-btn { width: 100%; background: transparent; border: none; cursor: pointer; color: #f87171; }
+        .logout-btn:hover { background: rgba(248, 113, 113, 0.14); color: #fca5a5; }
+
+        /* Main Area */
+        .main-wrapper { margin-left: var(--sidebar-w); flex: 1; min-width: 0; display: flex; flex-direction: column; transition: margin-left 0.22s ease; }
+        .sidebar.collapsed ~ .main-wrapper { margin-left: var(--sidebar-collapsed); }
+        .topbar { height: 60px; background: #fff; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 50; }
+        .topbar h4 { font-size: 1rem; font-weight: 600; color: #0f172a; }
+        .user-pill { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; }
+        .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 0.8rem; flex-shrink: 0; }
+        .app-avatar { width: 32px; height: 32px; border-radius: 50%; background: #eff6ff; color: #2563eb; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
+        .app-badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+        .content-area { padding: 20px; width: 100%; }
+
+        /* Dashboard & Section Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .stat-card { background: #fff; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0; color: #1e293b; margin-bottom: 16px; }
+        a.stat-card { text-decoration: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 0; }
+        a.stat-card:hover { border-color: var(--accent); }
+        .stat-top { display: flex; align-items: center; justify-content: space-between; color: #64748b; font-size: 0.85rem; }
+        .stat-val { font-size: 1.45rem; font-weight: 700; color: #0f172a; }
+        .section-header { background: #fff; padding: 16px 18px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 16px; }
+        .section-title { font-size: 1.15rem; font-weight: 700; color: #0f172a; }
+        .section-subtitle { font-size: 0.85rem; color: #64748b; margin-top: 2px; }
+
+        /* Layout & Form Helpers used by views */
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .flex-1 { flex: 1; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-end { justify-content: flex-end; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .gap-4 { gap: 16px; }
+        .mb-6 { margin-bottom: 16px; }
+        .mt-6 { margin-top: 16px; }
+        .p-4 { padding: 12px 14px; }
+        .px-3 { padding-left: 10px; padding-right: 10px; }
+        .py-1\.5 { padding-top: 5px; padding-bottom: 5px; }
+        .px-6 { padding-left: 14px; padding-right: 14px; }
+        .py-4 { padding-top: 10px; padding-bottom: 10px; }
+        .rounded-lg { border-radius: 7px; }
+        .rounded-xl { border-radius: 10px; }
+        .text-xs { font-size: 0.78rem; }
+        .text-sm { font-size: 0.85rem; }
+        .font-medium, .font-semibold { font-weight: 600; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-slate-400, .text-slate-500 { color: #64748b; }
+        .text-slate-600, .text-ink { color: #1e293b; }
+        .bg-slate-50 { background: #f8fafc; }
+        .bg-white { background: #fff; }
+        .overflow-x-auto { overflow-x: auto; }
+        .overflow-hidden { overflow: hidden; }
+        .whitespace-nowrap { white-space: nowrap; }
+
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .inset-y-0 { top: 0; bottom: 0; }
+        .left-0 { left: 0; }
+        .pl-3 { padding-left: 10px; }
+        .pl-10 { padding-left: 34px !important; }
+        .pointer-events-none { pointer-events: none; }
 
         .form-input {
-            width: 100%; padding: .7rem 1rem; background: #fff;
-            border: 1px solid #e2e8f0; border-radius: .75rem; color: #0f172a;
-            font-size: .875rem; outline: none; transition: border-color .15s, box-shadow .15s;
+            height: 36px;
+            padding: 6px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            color: #0f172a;
+            background: #fff;
+            outline: none;
+            min-width: 220px;
         }
-        .form-input::placeholder { color: #94a3b8; }
-        .form-input:focus { border-color: #2563eb; box-shadow: 0 0 0 4px rgba(37,99,235,.1); }
-        .form-label { display: block; font-size: .875rem; font-weight: 600; color: #0f172a; margin-bottom: .4rem; }
-        .form-error { margin-top: .35rem; font-size: .75rem; color: #dc2626; }
+        .form-input:focus { border-color: var(--accent); }
+        .form-card { max-width: 720px; padding: 20px; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-label { font-size: 0.85rem; font-weight: 600; color: #0f172a; }
+        .form-label .req { color: #dc2626; }
+        .form-control { width: 100%; height: 38px; padding: 6px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.86rem; color: #0f172a; background: #fff; outline: none; }
+        .form-control:focus { border-color: var(--accent); }
+        .form-control.is-invalid { border-color: #ef4444; }
+        .input-prefix-wrap { position: relative; display: flex; align-items: center; }
+        .input-prefix { position: absolute; left: 10px; font-size: 0.78rem; font-weight: 700; color: #64748b; pointer-events: none; }
+        .form-control.has-prefix { padding-left: 44px; }
+        .form-error { font-size: 0.78rem; color: #dc2626; }
+        .form-alert-error { margin-bottom: 16px; padding: 12px 14px; border-radius: 8px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 0.84rem; }
+        .form-alert-error ul { padding-left: 18px; margin: 0; }
+        .form-actions { margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .btn-secondary { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.84rem; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; }
+        .btn-secondary:hover { background: #e2e8f0; }
+        @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
 
-        .btn-primary, .btn-secondary, .btn-danger {
-            display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-            padding: .65rem 1.15rem; font-size: .875rem; font-weight: 600; border-radius: .75rem;
-            transition: all .15s; white-space: nowrap;
-        }
-        .btn-primary { background: #2563eb; color: #fff; box-shadow: 0 6px 16px -6px rgba(37,99,235,.55); }
-        .btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); }
-        .btn-secondary { background: #fff; border: 1px solid #e2e8f0; color: #334155; }
-        .btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
-        .btn-danger { background: #fff; border: 1px solid #fecaca; color: #dc2626; }
-        .btn-danger:hover { background: #fef2f2; color: #b91c1c; }
-        .btn-primary:focus-visible, .btn-secondary:focus-visible, .btn-danger:focus-visible {
-            outline: none; box-shadow: 0 0 0 4px rgba(37,99,235,.2);
+        .btn-primary,
+        .content-area a[href*="create"],
+        .content-area button[type="submit"]:not(.logout-btn) {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 36px;
+            padding: 0 14px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
         }
 
-        .badge {
-            display: inline-flex; align-items: center; gap: .3rem;
-            padding: .15rem .6rem; font-size: .75rem; font-weight: 600;
-            border-radius: 9999px; border: 1px solid transparent;
+        /* Action buttons inside table */
+        .content-area td a.px-3,
+        .content-area td button.px-3 {
+            height: auto;
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            border-radius: 6px;
+            text-decoration: none;
+            border: 1px solid transparent;
+            cursor: pointer;
         }
-        .badge-brand   { background: #eff6ff; border-color: #dbeafe; color: #1d4ed8; }
-        .badge-amber   { background: #fffbeb; border-color: #fde68a; color: #b45309; }
-        .badge-emerald { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
-        .badge-red     { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
-        .badge-slate   { background: #f1f5f9; border-color: #e2e8f0; color: #475569; }
+        .text-brand-600 { color: #2563eb !important; background: #eff6ff !important; }
+        .text-amber-600 { color: #b45309 !important; background: #fffbeb !important; }
+        .text-red-600 { color: #dc2626 !important; background: #fef2f2 !important; }
+        .content-area button.action-delete { height: auto; padding: 5px 10px; background: #fef2f2 !important; color: #dc2626 !important; border: 1px solid #fecaca; font-size: 0.78rem; border-radius: 6px; }
+        .bg-emerald-50 { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
 
-        .card-section {
-            background: #fff; padding: 1.5rem; border-radius: 1rem;
-            border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,.04);
+        /* Table */
+        table { width: 100%; border-collapse: collapse; background: #fff; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; }
+        th { background: #f8fafc; font-weight: 600; color: #475569; text-transform: uppercase; font-size: 0.74rem; letter-spacing: 0.04em; }
+        tr:last-child td { border-bottom: none; }
+
+        /* Pagination */
+        nav[role="navigation"] { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        nav[role="navigation"] a,
+        nav[role="navigation"] span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 30px;
+            padding: 0 8px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            text-decoration: none;
+            color: #334155;
+            background: #fff;
+            border: 1px solid #cbd5e1;
         }
-        .card-section-title { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.25rem; }
-        .card-icon {
-            display: flex; align-items: center; justify-content: center;
-            width: 2.5rem; height: 2.5rem; border-radius: .75rem;
-            font-size: 1rem; font-weight: 700; flex-shrink: 0;
+        nav[role="navigation"] span[aria-current="page"] span {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+            min-width: 28px;
+            height: 28px;
         }
-        .section-actions { margin-top: 2rem; display: flex; align-items: center; gap: .75rem; }
-        @media (min-width: 1024px) { .section-actions { justify-content: flex-end; } }
+
+        @media (min-width: 1024px) {
+            .lg\:flex-row { flex-direction: row; }
+            .lg\:items-center { align-items: center; }
+            .lg\:justify-between { justify-content: space-between; }
+            .lg\:w-auto { width: auto; }
+            .lg\:w-72 { width: 18rem; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { width: var(--sidebar-collapsed); }
+            .sidebar .label-text, .sidebar .brand-logo { display: none; }
+            .sidebar .brand { justify-content: center; padding: 0; }
+            .main-wrapper { margin-left: var(--sidebar-collapsed); }
+            .content-area { padding: 14px; }
+            .flex.items-center.gap-3 { flex-wrap: wrap; }
+        }
     </style>
-
-    @stack('styles')
 </head>
-<body class="h-full font-sans antialiased bg-slate-100/70 text-ink">
-
-<div class="flex h-full">
-
-    <!-- ============ SIDEBAR ============ -->
-    <div id="sidebar-overlay" class="fixed inset-0 z-40 bg-ink/50 backdrop-blur-sm hidden lg:hidden"></div>
-
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 -translate-x-full lg:translate-x-0 lg:static lg:z-auto flex flex-col bg-ink text-slate-400 transition-transform duration-300">
-        <!-- Brand -->
-        <div class="sidebar-brand h-16 shrink-0 flex items-center justify-between gap-2 px-5">
-            <a href="{{ route(Route::has('dashboard') ? 'dashboard' : 'login') }}" class="flex items-center gap-3 min-w-0">
-                <span class="grid place-items-center w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white text-sm font-bold shadow-lg shadow-brand-600/40">{{ strtoupper(substr($appName, 0, 1)) }}</span>
-                <span class="sidebar-label font-bold text-white text-lg truncate">{{ $appName }}</span>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <a href="{{ route('dashboard') }}" class="brand-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span class="label-text">UNI-PORTAL</span>
             </a>
-            <button id="sidebar-close" class="lg:hidden p-2 -mr-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10" aria-label="Close menu">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg>
+            <button type="button" class="toggle-btn" id="toggleSidebar" title="Menu">
+                <i class="fas fa-bars"></i>
             </button>
         </div>
-
-        <!-- Navigation -->
-        <nav class="flex-1 overflow-y-auto scrollbar-dark px-3 py-4 space-y-6">
-            @foreach ($navGroups as $group => $items)
-                @php $items = array_filter($items, fn ($i) => Route::has($i['route'])); @endphp
-                @if (count($items))
-                    @if ($group === 'Configuration')
-                        @php
-                            $isConfigActive = collect($items)->contains(fn ($i) => request()->routeIs($i['match']));
-                        @endphp
-                        <div class="sidebar-group" id="config-group" data-open="{{ $isConfigActive ? '1' : '0' }}">
-                            <button type="button" id="config-toggle" aria-expanded="{{ $isConfigActive ? 'true' : 'false' }}"
-                                class="sidebar-group-label w-full flex items-center justify-between px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 hover:text-slate-300 transition-colors cursor-pointer">
-                                <span>{{ $group }}</span>
-                                <svg id="config-chevron" class="w-3.5 h-3.5 transition-transform duration-200 {{ $isConfigActive ? 'rotate-90' : '' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                            </button>
-                            <div id="config-panel" class="grid transition-[grid-template-rows] duration-200" style="grid-template-rows: {{ $isConfigActive ? '1fr' : '0fr' }}">
-                                <ul class="space-y-0.5 overflow-hidden">
-                                    @foreach ($items as $item)
-                                        @php $active = request()->routeIs($item['match']); @endphp
-                                        <li>
-                                            <a href="{{ route($item['route']) }}" title="{{ $item['label'] }}"
-                                               class="sidebar-link group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
-                                                      {{ $active ? 'bg-white/10 text-white' : 'hover:bg-white/5 hover:text-white' }}">
-                                                @if ($active)
-                                                    <span class="absolute left-0 top-1/2 -translate-y-1/2 -ml-3 w-1 h-6 rounded-r-full bg-brand-500"></span>
-                                                @endif
-                                                <svg class="w-5 h-5 shrink-0 {{ $active ? 'text-brand-400' : 'text-slate-500 group-hover:text-slate-300' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $item['icon'] }}"/>
-                                                </svg>
-                                                <span class="sidebar-label truncate">{{ $item['label'] }}</span>
-                                            </a>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        </div>
-                    @else
-                        <div class="sidebar-group">
-                            <p class="sidebar-group-label px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">{{ $group }}</p>
-                            <ul class="space-y-0.5">
-                                @foreach ($items as $item)
-                                    @php $active = request()->routeIs($item['match']); @endphp
-                                    <li>
-                                        <a href="{{ route($item['route']) }}" title="{{ $item['label'] }}"
-                                           class="sidebar-link group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
-                                                  {{ $active ? 'bg-white/10 text-white' : 'hover:bg-white/5 hover:text-white' }}">
-                                            @if ($active)
-                                                <span class="absolute left-0 top-1/2 -translate-y-1/2 -ml-3 w-1 h-6 rounded-r-full bg-brand-500"></span>
-                                            @endif
-                                            <svg class="w-5 h-5 shrink-0 {{ $active ? 'text-brand-400' : 'text-slate-500 group-hover:text-slate-300' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $item['icon'] }}"/>
-                                            </svg>
-                                            <span class="sidebar-label truncate">{{ $item['label'] }}</span>
-                                        </a>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-                @endif
-            @endforeach
-        </nav>
-
-        <!-- User -->
-        @if ($user)
-            <div class="shrink-0 p-3 border-t border-white/5">
-                <div class="sidebar-user flex items-center gap-3 p-2.5 rounded-xl bg-white/5">
-                    <span class="grid place-items-center w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-brand-400 to-violet-500 text-white text-xs font-bold" title="{{ $user->name }}">{{ $initials }}</span>
-                    <div class="sidebar-user-info min-w-0 flex-1">
-                        <p class="text-sm font-semibold text-white truncate">{{ $user->name }}</p>
-                        <p class="text-xs text-slate-500 truncate">{{ $user->email }}</p>
-                    </div>
-                    @if (Route::has('logout'))
-                        <form method="POST" action="{{ route('logout') }}" class="sidebar-user-info">
-                            @csrf
-                            <button type="submit" class="p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-white/5 transition" title="Sign out" aria-label="Sign out">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                            </button>
-                        </form>
-                    @endif
-                </div>
-            </div>
-        @endif
+        <ul class="nav-list">
+            <li><a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Dashboard"><i class="fas fa-th-large"></i><span class="label-text">Dashboard</span></a></li>
+            <li><a href="{{ route('students.index') }}" class="nav-link {{ request()->routeIs('students.*') ? 'active' : '' }}" title="Students"><i class="fas fa-user-graduate"></i><span class="label-text">Students</span></a></li>
+            <li><a href="{{ route('applications.index') }}" class="nav-link {{ request()->routeIs('applications.*') ? 'active' : '' }}" title="Admissions"><i class="fas fa-file-signature"></i><span class="label-text">Admissions</span></a></li>
+            <li><a href="{{ route('programmes.index') }}" class="nav-link {{ request()->routeIs('programmes.*') ? 'active' : '' }}" title="Programmes"><i class="fas fa-layer-group"></i><span class="label-text">Programmes</span></a></li>
+            <li><a href="{{ route('courses.index') }}" class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}" title="Courses"><i class="fas fa-book-open"></i><span class="label-text">Courses</span></a></li>
+            <li><a href="{{ route('results.index') }}" class="nav-link {{ request()->routeIs('results.*') ? 'active' : '' }}" title="Results"><i class="fas fa-chart-bar"></i><span class="label-text">Results</span></a></li>
+            <li><a href="{{ route('payments.index') }}" class="nav-link {{ request()->routeIs('payments.*') ? 'active' : '' }}" title="Finance"><i class="fas fa-wallet"></i><span class="label-text">Finance</span></a></li>
+            <li><a href="{{ route('workers.index') }}" class="nav-link {{ request()->routeIs('workers.*') ? 'active' : '' }}" title="Staff"><i class="fas fa-users-cog"></i><span class="label-text">Staff</span></a></li>
+            <li><a href="{{ route('departments.index') }}" class="nav-link {{ request()->routeIs('departments.*') ? 'active' : '' }}" title="Departments"><i class="fas fa-building"></i><span class="label-text">Departments</span></a></li>
+            <li><a href="{{ route('academic-years.index') }}" class="nav-link {{ request()->routeIs('academic-years.*') ? 'active' : '' }}" title="Academic Year"><i class="fas fa-calendar-alt"></i><span class="label-text">Academic Year</span></a></li>
+            <li><a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" title="Users"><i class="fas fa-user-shield"></i><span class="label-text">Users</span></a></li>
+            <li><a href="{{ route('settings.edit') }}" class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}" title="Settings"><i class="fas fa-cog"></i><span class="label-text">Settings</span></a></li>
+            <li><a href="{{ route('reports.index') }}" class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" title="Reports"><i class="fas fa-chart-bar"></i><span class="label-text">Reports</span></a></li>
+            @if(auth()->user()?->canAccessActivityLogs())
+            <li><a href="{{ route('activity-logs.index') }}" class="nav-link {{ request()->routeIs('activity-logs.*') ? 'active' : '' }}" title="Activity Logs"><i class="fas fa-history"></i><span class="label-text">Activity Logs</span></a></li>
+            @endif
+        </ul>
+        <div class="sidebar-footer">
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="nav-link logout-btn" title="Logout"><i class="fas fa-sign-out-alt"></i><span class="label-text">Logout</span></button>
+            </form>
+        </div>
     </aside>
-
-    <!-- ============ MAIN COLUMN ============ -->
-    <div class="flex-1 flex flex-col min-w-0">
-
-        <!-- Topbar -->
-        <header class="sticky top-0 z-30 h-16 shrink-0 flex items-center gap-3 px-4 lg:px-8 bg-white/80 backdrop-blur-xl border-b border-slate-200/70">
-            <button id="sidebar-open" class="lg:hidden p-2 -ml-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Open menu">
-                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-            </button>
-            <button id="sidebar-collapse" class="hidden lg:grid place-items-center w-9 h-9 -ml-2 rounded-lg text-slate-500 hover:text-ink hover:bg-slate-100 transition" aria-label="Collapse sidebar" title="Collapse sidebar">
-                <svg id="collapse-icon" class="w-5 h-5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
-            </button>
-
-            <div class="min-w-0">
-                <h1 class="text-base sm:text-lg font-bold leading-tight truncate">{{ $title ?? 'Dashboard' }}</h1>
-                @if ($user)
-                    <p class="hidden sm:block text-xs text-slate-500 truncate">{{ $greeting }}, {{ \Illuminate\Support\Str::before($user->name, ' ') ?: $user->name }} · {{ now()->format('l, j F Y') }}</p>
-                @endif
-            </div>
-
-            <div class="hidden md:block flex-1 max-w-sm ml-auto">
-                <div class="relative">
-                    <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                    <input type="search" placeholder="Search…" class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 border border-transparent text-sm placeholder-slate-400 focus:bg-white focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none transition">
-                </div>
-            </div>
-
-            <div class="flex items-center gap-1 ml-auto md:ml-2">
-                <button class="relative p-2.5 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-ink transition" aria-label="Notifications">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                    <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white"></span>
-                </button>
-
-                @if ($user)
-                    <div class="relative">
-                        <button id="user-menu-btn" class="flex items-center gap-2 p-1 rounded-xl hover:bg-slate-100 transition" aria-expanded="false" aria-haspopup="true">
-                            <span class="grid place-items-center w-8 h-8 rounded-full bg-gradient-to-br from-brand-500 to-violet-500 text-white text-xs font-bold">{{ $initials }}</span>
-                            <svg class="hidden sm:block w-4 h-4 text-slate-400 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                        </button>
-                        <div id="user-menu" class="hidden absolute right-0 mt-2 w-60 rounded-2xl bg-white border border-slate-200 shadow-xl shadow-slate-900/10 p-1.5">
-                            <div class="flex items-center gap-3 px-3 py-3 mb-1 border-b border-slate-100">
-                                <span class="grid place-items-center w-9 h-9 rounded-full bg-gradient-to-br from-brand-500 to-violet-500 text-white text-xs font-bold">{{ $initials }}</span>
-                                <div class="min-w-0">
-                                    <p class="text-sm font-semibold truncate">{{ $user->name }}</p>
-                                    <p class="text-xs text-slate-500 truncate">{{ $user->email }}</p>
-                                </div>
-                            </div>
-                            @if (Route::has('profile.edit'))
-                                <a href="{{ route('profile.edit') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-ink">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                    Profile
-                                </a>
-                            @endif
-                            <a href="{{ url('/') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-ink">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                                Public site
-                            </a>
-                            @if (Route::has('logout'))
-                                <form method="POST" action="{{ route('logout') }}" class="border-t border-slate-100 mt-1 pt-1">
-                                    @csrf
-                                    <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-red-600 hover:bg-red-50">
-                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                                        Sign out
-                                    </button>
-                                </form>
-                            @endif
-                        </div>
-                    </div>
-                @endif
+    <div class="main-wrapper">
+        <header class="topbar">
+            <h4>@yield('page-title', 'Dashboard')</h4>
+            <div class="user-pill">
+                <div class="avatar">{{ substr(auth()->user()->name ?? 'A', 0, 1) }}</div>
+                <span>{{ auth()->user()->name ?? 'Admin' }}</span>
             </div>
         </header>
-
-        <!-- Content -->
-        <main class="flex-1 overflow-y-auto scrollbar-thin flex flex-col">
-            <div class="flex-1 w-full max-w-[1600px] mx-auto p-4 sm:p-6 lg:p-8">
-                @php
-                    $flashes = [
-                        'success' => ['bg-emerald-50 border-emerald-200 text-emerald-800', 'text-emerald-500', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
-                        'error'   => ['bg-red-50 border-red-200 text-red-800', 'text-red-500', 'M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
-                        'status'  => ['bg-brand-50 border-brand-200 text-brand-800', 'text-brand-500', 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
-                    ];
-                @endphp
-                @foreach ($flashes as $key => [$box, $iconColor, $iconPath])
-                    @if (session($key))
-                        <div class="flash mb-6 flex items-start gap-3 px-4 py-3.5 rounded-2xl border text-sm font-medium {{ $box }}">
-                            <svg class="w-5 h-5 shrink-0 {{ $iconColor }}" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $iconPath }}"/></svg>
-                            <p class="flex-1 pt-px">{{ session($key) }}</p>
-                            <button type="button" onclick="this.closest('.flash').remove()" class="p-0.5 rounded-md opacity-60 hover:opacity-100" aria-label="Dismiss">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg>
-                            </button>
-                        </div>
-                    @endif
-                @endforeach
-
-                @yield('content')
-            </div>
-
-            <!-- Footer -->
-            <footer class="shrink-0 border-t border-slate-200 bg-white/60">
-                <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-                    <p>&copy; {{ now()->year }} {{ $appName }}. All rights reserved.</p>
-                    @if ($user)
-                        <p>Signed in as <span class="font-medium text-slate-700">{{ $user->name }}</span></p>
-                    @endif
-                </div>
-            </footer>
-        </main>
+        <main class="content-area">@yield('content')</main>
     </div>
-</div>
-
-<script>
-    // Mobile sidebar
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.getElementById('sidebar-overlay');
-    const setSidebar = (open) => {
-        sidebar.classList.toggle('-translate-x-full', !open);
-        overlay.classList.toggle('hidden', !open);
-    };
-    document.getElementById('sidebar-open').addEventListener('click', () => setSidebar(true));
-    document.getElementById('sidebar-close').addEventListener('click', () => setSidebar(false));
-    overlay.addEventListener('click', () => setSidebar(false));
-
-    // Desktop collapse (remembered per browser)
-    document.getElementById('sidebar-collapse').addEventListener('click', () => {
-        const root = document.documentElement;
-        const collapsed = !root.dataset.collapsed;
-        if (collapsed) root.dataset.collapsed = '1'; else delete root.dataset.collapsed;
-        try { localStorage.setItem('sidebar-collapsed', collapsed ? '1' : '0'); } catch (e) {}
-    });
-
-    // Configuration group expand/collapse (remembered per browser)
-    (function () {
-        const group = document.getElementById('config-group');
-        const toggle = document.getElementById('config-toggle');
-        const panel = document.getElementById('config-panel');
-        const chevron = document.getElementById('config-chevron');
-        if (!group || !toggle || !panel) return;
-        const key = 'submenu-configuration';
-        try {
-            if (group.dataset.open !== '1' && localStorage.getItem(key) === '1') {
-                group.dataset.open = '1';
-                panel.style.gridTemplateRows = '1fr';
-                chevron.classList.add('rotate-90');
-                toggle.setAttribute('aria-expanded', 'true');
-            }
-        } catch (e) {}
-        toggle.addEventListener('click', () => {
-            const open = group.dataset.open !== '1';
-            group.dataset.open = open ? '1' : '0';
-            panel.style.gridTemplateRows = open ? '1fr' : '0fr';
-            chevron.classList.toggle('rotate-90', open);
-            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-            try { localStorage.setItem(key, open ? '1' : '0'); } catch (e) {}
-        });
-    })();
-
-    // User dropdown
-    const userBtn = document.getElementById('user-menu-btn');
-    const userMenu = document.getElementById('user-menu');
-    if (userBtn) {
-        userBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const open = userMenu.classList.toggle('hidden') === false;
-            userBtn.setAttribute('aria-expanded', open);
-        });
-        document.addEventListener('click', (e) => {
-            if (!userMenu.contains(e.target)) userMenu.classList.add('hidden');
-        });
-    }
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') { setSidebar(false); userMenu?.classList.add('hidden'); }
-    });
-</script>
-
-@stack('scripts')
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        document.getElementById('toggleSidebar').addEventListener('click', () => sidebar.classList.toggle('collapsed'));
+    </script>
 </body>
 </html>
+
+
+

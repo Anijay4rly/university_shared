@@ -5,20 +5,84 @@
 @endphp
 
 @section('content')
+    <style>
+        .uc-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px 24px;
+        }
+        .uc-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .uc-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .uc-role-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            cursor: pointer;
+        }
+        .uc-role-card:hover {
+            border-color: #2563eb;
+            background: #f8fafc;
+        }
+        .uc-role-card input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            accent-color: #2563eb;
+            cursor: pointer;
+        }
+        .uc-helper-box {
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            font-size: 0.82rem;
+            color: #475569;
+        }
+        input.form-input:-webkit-autofill,
+        input.form-input:-webkit-autofill:hover,
+        input.form-input:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+            -webkit-text-fill-color: #0f172a !important;
+        }
+        @media (max-width: 900px) {
+            .uc-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 680px) {
+            .uc-grid-2, .uc-grid-3 { grid-template-columns: 1fr; }
+        }
+    </style>
+
     <div class="section-header">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
                 <h1 class="section-title">Create User</h1>
                 <p class="section-subtitle">Add a new user account and assign roles.</p>
             </div>
-            <a href="{{ route('users.index') }}" class="btn-secondary">
-                <span>←</span> Back to Users
+            <a href="{{ route('users.index') }}" class="btn-secondary" style="text-decoration:none;">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to Users</span>
             </a>
         </div>
     </div>
 
     @if ($errors->any())
-        <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 text-sm">
+        <div class="mb-6 p-4 bg-red-50 rounded-xl text-sm text-red-700" style="border:1px solid #fecaca;">
+            <div class="flex items-center gap-2 font-semibold mb-1">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>Please fix the following errors:</span>
+            </div>
             <ul class="list-disc list-inside space-y-1">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -27,96 +91,130 @@
         </div>
     @endif
 
-    <div class="max-w-2xl">
+    <div class="stat-card mb-6">
         <form method="POST" action="{{ route('users.store') }}">
             @csrf
 
-            <div class="card-section max-w-lg">
-                <div class="card-section-title">
-                    <div class="card-icon bg-brand-50 text-brand-600">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                    </div>
-                    <div>
-                        <h2 class="font-bold text-ink text-lg">Account Information</h2>
-                        <p class="text-xs text-slate-500">Create the user's login credentials.</p>
-                    </div>
+            <div class="mb-5 pb-3" style="border-bottom:1px solid #e2e8f0;">
+                <h2 class="font-bold text-ink text-lg flex items-center gap-2">
+                    <i class="fas fa-user-circle text-brand-600"></i>
+                    <span>Account Details</span>
+                </h2>
+                <p class="text-xs text-slate-500 mt-1">Enter login credentials and profile details for the user.</p>
+            </div>
+
+            <div class="uc-grid-2">
+                <div class="uc-field">
+                    <label for="name" class="form-label">Full Name <span class="text-red-500">*</span></label>
+                    <input type="text" name="name" id="name" required
+                           value="{{ old('name') }}"
+                           placeholder="John Doe"
+                           class="form-input {{ $errors->has('name') ? 'is-invalid' : '' }}">
+                    @error('name')
+                        <p class="text-xs text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
-                <div class="space-y-4">
-                    <div>
-                        <label for="name" class="form-label">Full Name</label>
-                        <input type="text" name="name" id="name" required
-                            value="{{ old('name') }}"
-                            class="form-input {{ $errors->has('name') ? 'border-red-400' : '' }}"
-                            placeholder="John Doe">
-                        @error('name')
-                            <p class="form-error">{{ $message }}</p>
-                        @enderror
-                    </div>
+                <div class="uc-field">
+                    <label for="email" class="form-label">Email Address <span class="text-red-500">*</span></label>
+                    <input type="email" name="email" id="email" required
+                           value="{{ old('email') }}"
+                           placeholder="john@university.edu"
+                           class="form-input {{ $errors->has('email') ? 'is-invalid' : '' }}">
+                    @error('email')
+                        <p class="text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
 
-                    <div>
-                        <label for="email" class="form-label">Email Address</label>
-                        <input type="email" name="email" id="email" required
-                            value="{{ old('email') }}"
-                            class="form-input {{ $errors->has('email') ? 'border-red-400' : '' }}"
-                            placeholder="john@university.edu">
-                        @error('email')
-                            <p class="form-error">{{ $message }}</p>
-                        @enderror
-                    </div>
+                <div class="uc-field">
+                    <label for="password" class="form-label">Password <span class="text-red-500">*</span></label>
+                    <input type="password" name="password" id="password" required
+                           placeholder="••••••••"
+                           class="form-input {{ $errors->has('password') ? 'is-invalid' : '' }}">
+                    @error('password')
+                        <p class="text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
 
-                    <div>
-                        <label for="password" class="form-label">Password</label>
-                        <input type="password" name="password" id="password" required
-                            class="form-input {{ $errors->has('password') ? 'border-red-400' : '' }}"
-                            placeholder="••••••••">
-                        @error('password')
-                            <p class="form-error">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <div>
-                        <label for="password_confirmation" class="form-label">Confirm Password</label>
-                        <input type="password" name="password_confirmation" id="password_confirmation" required
-                            class="form-input {{ $errors->has('password_confirmation') ? 'border-red-400' : '' }}"
-                            placeholder="••••••••">
-                    </div>
+                <div class="uc-field">
+                    <label for="password_confirmation" class="form-label">Confirm Password <span class="text-red-500">*</span></label>
+                    <input type="password" name="password_confirmation" id="password_confirmation" required
+                           placeholder="••••••••"
+                           class="form-input {{ $errors->has('password_confirmation') ? 'is-invalid' : '' }}">
                 </div>
             </div>
 
-            <div class="card-section mt-6 max-w-lg">
-                <div class="card-section-title">
-                    <div class="card-icon bg-amber-50 text-amber-600">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                    </div>
+            <div class="mt-6 pt-5" style="border-top:1px solid #e2e8f0;">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                     <div>
-                        <h2 class="font-bold text-ink text-lg">Assign Roles</h2>
-                        <p class="text-xs text-slate-500">Select one or more roles for this user.</p>
+                        <h2 class="font-bold text-ink text-lg flex items-center gap-2">
+                            <i class="fas fa-user-shield text-amber-600"></i>
+                            <span>Assign Roles</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-1">Select one or more roles for this user.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="selectAllRolesBtn" class="btn-secondary">
+                            <i class="fas fa-check-double"></i>
+                            <span>Select All</span>
+                        </button>
+                        <button type="button" id="clearRolesBtn" class="btn-secondary">
+                            <i class="fas fa-eraser"></i>
+                            <span>Clear</span>
+                        </button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div class="uc-grid-3">
                     @foreach ($roles as $role)
-                        <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:border-brand-300 hover:bg-brand-50 transition-colors group">
-                            <input type="checkbox" name="roles[]" value="{{ $role->id }}" {{ in_array($role->id, old('roles', [])) ? 'checked' : '' }}
-                                class="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-600 checked:bg-brand-600 checked:border-brand-600">
-                            <span class="text-sm text-slate-600 group-hover:text-ink transition-colors">{{ $role->name }}</span>
+                        <label class="uc-role-card">
+                            <input type="checkbox" name="roles[]" value="{{ $role->id }}" class="role-checkbox"
+                                   {{ in_array($role->id, old('roles', [])) ? 'checked' : '' }}>
+                            <span class="text-sm font-medium text-slate-700">{{ $role->name }}</span>
                         </label>
                     @endforeach
                 </div>
+
+                <div class="uc-helper-box mt-4 flex items-center gap-2">
+                    <i class="fas fa-info-circle text-brand-600"></i>
+                    <span>Tip: Use <strong>Select All</strong> or <strong>Clear</strong> above to manage role checkboxes quickly before saving.</span>
+                </div>
+
                 @error('roles.*')
-                    <p class="form-error mt-2">{{ $message }}</p>
+                    <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
                 @enderror
             </div>
 
-            <div class="section-actions">
-                <a href="{{ route('users.index') }}" class="btn-secondary">
-                    Cancel
+            <div class="mt-6 pt-5 flex items-center justify-end gap-3" style="border-top:1px solid #e2e8f0;">
+                <a href="{{ route('users.index') }}" class="btn-secondary" style="text-decoration:none;">
+                    <i class="fas fa-times"></i>
+                    <span>Cancel</span>
                 </a>
                 <button type="submit" class="btn-primary">
-                    Create User
+                    <i class="fas fa-user-plus"></i>
+                    <span>Create User</span>
                 </button>
             </div>
         </form>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const selectAllBtn = document.getElementById('selectAllRolesBtn');
+            const clearBtn = document.getElementById('clearRolesBtn');
+            const checkboxes = document.querySelectorAll('.role-checkbox');
+
+            if (selectAllBtn) {
+                selectAllBtn.addEventListener('click', function () {
+                    checkboxes.forEach(cb => cb.checked = true);
+                });
+            }
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function () {
+                    checkboxes.forEach(cb => cb.checked = false);
+                });
+            }
+        });
+    </script>
 @endsection

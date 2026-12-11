@@ -202,4 +202,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/{payment}', [\App\Http\Controllers\PaymentController::class, 'show'])->name('show');
         Route::post('/{payment}/complete', [\App\Http\Controllers\PaymentController::class, 'complete'])->name('complete');
     });
+    // Institution & Front Page Settings
+    Route::get('/settings', [\App\Http\Controllers\InstitutionSettingController::class, 'edit'])->name('settings.edit');
+    Route::put('/settings', [\App\Http\Controllers\InstitutionSettingController::class, 'update'])->name('settings.update');
+    Route::get('/reports', [\App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
+    Route::get('/activity-logs', [\App\Http\Controllers\ActivityLogController::class, 'index'])->name('activity-logs.index');
 });

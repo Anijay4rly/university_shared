@@ -1,75 +1,82 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @php
     $title = 'Programmes | ' . config('app.name', 'Laravel');
 @endphp
 
 @section('content')
-    <div class="mb-8">
+    <div class="section-header">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-bold text-ink tracking-tight">Programmes</h1>
-                <p class="text-slate-500 mt-1">Manage academic programmes and departments.</p>
+                <h1 class="section-title">Programmes</h1>
+                <p class="section-subtitle">Manage academic programmes and departments.</p>
             </div>
 
             <div class="flex items-center gap-3 w-full lg:w-auto">
                 <form method="GET" action="{{ route('programmes.index') }}" class="relative flex-1 lg:w-72">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                        <i class="fas fa-search" style="color:#94a3b8;"></i>
                     </div>
-                    <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search by name or code..."
-                        class="form-input pl-10">
+                    <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search by name or code..." class="form-input pl-10">
                 </form>
-                <a href="{{ route('programmes.create') }}" class="flex-1 lg:flex-none inline-flex items-center gap-2 px-6 py-3 bg-brand-600 text-white font-medium rounded-xl text-sm hover:bg-brand-700 shadow-sm shadow-brand-600/20 hover:shadow-brand-600/30 transition-all">
-                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
-                    Create Programme
+                <a href="{{ route('programmes.create') }}" class="btn-primary">
+                    <i class="fas fa-plus"></i>
+                    <span>Create Programme</span>
                 </a>
             </div>
         </div>
     </div>
 
+    @if (session('success'))
+        <div class="mb-6 p-4 bg-emerald-50 rounded-xl flex items-center gap-2 text-sm">
+            <i class="fas fa-check-circle"></i>
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
+
     <div class="stat-card mb-6 overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200">
-                <thead class="bg-slate-50">
+            <table>
+                <thead>
                     <tr>
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">#</th>
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Programme Name</th>
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Code</th>
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Departments</th>
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider">Courses</th>
-                        <th scope="col" class="px-6 py-4 text-right text-xs font-semibold text-slate-400 uppercase tracking-wider">Actions</th>
+                        <th>#</th>
+                        <th>Programme Name</th>
+                        <th>Code</th>
+                        <th>Departments</th>
+                        <th>Courses</th>
+                        <th class="text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="bg-white divide-y divide-slate-200">
+                <tbody>
                     @forelse ($programmes as $programme)
-                        <tr class="hover:bg-slate-50 transition-colors group">
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-400">{{ $loop->iteration }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-ink">{{ $programme->name }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 uppercase font-medium">{{ $programme->code }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <tr>
+                            <td class="text-slate-400 whitespace-nowrap">{{ $loop->iteration }}</td>
+                            <td class="font-medium text-ink whitespace-nowrap">{{ $programme->name }}</td>
+                            <td class="text-slate-600 uppercase font-medium whitespace-nowrap">{{ $programme->code }}</td>
+                            <td class="whitespace-nowrap">
                                 @if ($programme->department)
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700 border border-brand-100">
-                                        {{ $programme->department->name }}
-                                    </span>
+                                    <span class="app-badge">{{ $programme->department->name }}</span>
                                 @else
-                                    <span class="text-xs text-slate-400 italic">None</span>
+                                    <span class="text-xs text-slate-400">None</span>
                                 @endif
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 font-medium">{{ $programme->courses_count }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <td class="text-slate-600 font-medium whitespace-nowrap">{{ $programme->courses_count }}</td>
+                            <td class="text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-2">
-                                    <a href="{{ route('programmes.show', $programme) }}" class="px-3 py-1.5 text-brand-600 bg-brand-50 rounded-lg text-xs font-medium hover:bg-brand-100 hover:text-brand-700 transition-colors whitespace-nowrap">
-                                        View
+                                    <a href="{{ route('programmes.show', $programme) }}" class="px-3 py-1.5 text-brand-600 rounded-lg text-xs font-medium">
+                                        <i class="fas fa-eye"></i>
+                                        <span>View</span>
                                     </a>
-                                    <a href="{{ route('programmes.edit', $programme) }}" class="px-3 py-1.5 text-amber-600 bg-amber-50 rounded-lg text-xs font-medium hover:bg-amber-100 hover:text-amber-700 transition-colors whitespace-nowrap">
-                                        Edit
+                                    <a href="{{ route('programmes.edit', $programme) }}" class="px-3 py-1.5 text-amber-600 rounded-lg text-xs font-medium">
+                                        <i class="fas fa-edit"></i>
+                                        <span>Edit</span>
                                     </a>
                                     <form method="POST" action="{{ route('programmes.destroy', $programme) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this programme?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="px-3 py-1.5 text-red-600 bg-red-50 rounded-lg text-xs font-medium hover:bg-red-100 hover:text-red-700 transition-colors whitespace-nowrap">
-                                            Delete
+                                        <button type="submit" class="px-3 py-1.5 text-red-600 rounded-lg text-xs font-medium action-delete">
+                                            <i class="fas fa-trash-alt"></i>
+                                            <span>Delete</span>
                                         </button>
                                     </form>
                                 </div>
@@ -77,12 +84,12 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-12 text-center text-slate-400">
-                                <svg class="mx-auto h-12 w-12 text-slate-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                                <p class="text-sm font-medium text-ink">No programmes found.</p>
-                                @if ($search)
-                                    <p class="text-xs text-slate-500 mt-1">No programmes match "{{ $search }}".</p>
-                                    <a href="{{ route('programmes.index') }}" class="text-xs text-brand-600 hover:text-brand-700 mt-1 inline-block">Clear search</a>
+                            <td colspan="6" class="text-center text-slate-400" style="padding:36px 16px;">
+                                <i class="fas fa-layer-group" style="font-size:1.5rem !important;display:block;margin-bottom:8px;color:#94a3b8;"></i>
+                                <div class="text-sm font-medium text-ink">No programmes found.</div>
+                                @if (!empty($search))
+                                    <div class="text-xs text-slate-500" style="margin-top:4px;">No programmes match "{{ $search }}".</div>
+                                    <a href="{{ route('programmes.index') }}" class="text-xs text-brand-600" style="margin-top:6px;display:inline-flex;">Clear search</a>
                                 @endif
                             </td>
                         </tr>
@@ -91,7 +98,7 @@
             </table>
         </div>
 
-        <div class="mt-6 flex items-center justify-between px-6 py-4 border-t border-slate-200 bg-slate-50">
+        <div class="mt-6 flex items-center justify-between px-6 py-4 bg-slate-50" style="border-top:1px solid #e2e8f0;">
             <div class="text-sm text-slate-500">
                 Showing <span class="font-medium text-ink">{{ $programmes->firstItem() ?? 0 }}</span> to
                 <span class="font-medium text-ink">{{ $programmes->lastItem() ?? 0 }}</span> of

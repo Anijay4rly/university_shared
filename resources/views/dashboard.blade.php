@@ -1,61 +1,80 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
-@php
-    $title = 'Dashboard';
-    $user = auth()->user();
-    $roleName = $roleName ?? null;
-
-    // Map each role to its dashboard partial. Unknown roles get a safe fallback, never admin.
-    $view = match ($roleName) {
-        'Super Admin', 'Department Head' => 'dashboard.admin',
-        'Administrative Staff'          => 'dashboard.admission',
-        'Student', 'Applicant'          => 'dashboard.applicant',
-        default                         => null,
-    };
-
-    $firstName = \Illuminate\Support\Str::before($user->name, ' ') ?: $user->name;
-    $hour = now()->hour;
-    $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
-@endphp
+@section('title', 'Dashboard')
+@section('page-title', 'Dashboard')
 
 @section('content')
-    <!-- Welcome banner -->
-    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 px-6 py-8 sm:px-10 sm:py-10 mb-8 text-white">
-        <div class="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-white/10 blur-3xl"></div>
-        <div class="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-violet-400/20 blur-3xl"></div>
-        <div class="absolute inset-0 opacity-[.07]" style="background-image:linear-gradient(to right,#fff 1px,transparent 1px),linear-gradient(to bottom,#fff 1px,transparent 1px);background-size:40px 40px"></div>
+<div class="stats-grid">
+    <a href="{{ route('students.index') }}" class="stat-card">
+        <div class="stat-top"><span>Students</span><i class="fas fa-user-graduate" style="color:#3b82f6;"></i></div>
+        <div class="stat-val">{{ \App\Models\Student::count() }}</div>
+    </a>
+    <a href="{{ route('applications.index') }}" class="stat-card">
+        <div class="stat-top"><span>Admissions</span><i class="fas fa-file-signature" style="color:#8b5cf6;"></i></div>
+        <div class="stat-val">{{ \App\Models\Application::count() }}</div>
+    </a>
+    <a href="{{ route('programmes.index') }}" class="stat-card">
+        <div class="stat-top"><span>Programmes</span><i class="fas fa-layer-group" style="color:#06b6d4;"></i></div>
+        <div class="stat-val">{{ \App\Models\Programme::count() }}</div>
+    </a>
+    <a href="{{ route('courses.index') }}" class="stat-card">
+        <div class="stat-top"><span>Courses</span><i class="fas fa-book-open" style="color:#10b981;"></i></div>
+        <div class="stat-val">{{ \App\Models\Course::count() }}</div>
+    </a>
+    <a href="{{ route('results.index') }}" class="stat-card">
+        <div class="stat-top"><span>Results</span><i class="fas fa-chart-bar" style="color:#ec4899;"></i></div>
+        <div class="stat-val">{{ \App\Models\Result::count() }}</div>
+    </a>
+    <a href="{{ route('payments.index') }}" class="stat-card">
+        <div class="stat-top"><span>Finance</span><i class="fas fa-wallet" style="color:#14b8a6;"></i></div>
+        <div class="stat-val">{{ \App\Models\Payment::count() }}</div>
+    </a>
+    <a href="{{ route('workers.index') }}" class="stat-card">
+        <div class="stat-top"><span>Staff</span><i class="fas fa-users-cog" style="color:#f59e0b;"></i></div>
+        <div class="stat-val">{{ \App\Models\Worker::count() }}</div>
+    </a>
+    <a href="{{ route('users.index') }}" class="stat-card">
+        <div class="stat-top"><span>Users</span><i class="fas fa-user-shield" style="color:#6366f1;"></i></div>
+        <div class="stat-val">{{ \App\Models\User::count() }}</div>
+    </a>
+</div>
 
-        <div class="relative flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div>
-                <p class="text-sm text-brand-200 mb-1">{{ now()->format('l, j F Y') }}</p>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{{ $greeting }}, {{ $firstName }}</h1>
-                <p class="text-brand-100 mt-1.5 max-w-xl">
-                    @switch($view)
-                        @case('dashboard.admin') Here's an overview of your institution today. @break
-                        @case('dashboard.admission') Here's where admissions stand today. @break
-                        @case('dashboard.applicant') Track your application and next steps here. @break
-                        @default Welcome to {{ config('app.name') }}.
-                    @endswitch
-                </p>
-            </div>
-            @if ($roleName)
-                <span class="self-start md:self-center inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 backdrop-blur text-sm font-semibold">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                    {{ $roleName }}
-                </span>
-            @endif
-        </div>
+<div class="section-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+    <div>
+        <div class="section-title"><i class="fas fa-clock" style="color:#3b82f6;"></i> Recent Students</div>
+        <div class="section-subtitle">Latest 5 student records</div>
     </div>
+    <a href="{{ route('students.index') }}" style="background:#3b82f6;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-size:0.84rem;font-weight:600;">
+        <i class="fas fa-arrow-right"></i> View All
+    </a>
+</div>
 
-    @if ($view)
-        @include($view)
-    @else
-        <div class="card-section text-center py-14">
-            <span class="mx-auto mb-4 grid place-items-center w-14 h-14 rounded-2xl bg-amber-50 text-amber-500">
-                <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-            </span>
-            <h2 class="text-lg font-bold">No dashboard assigned yet</h2>
-            <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Your account doesn't have a role with dashboard access. Please contact an administrator to have a role assigned.</p>
-        </div>
-    @endif
+<table>
+    <thead>
+        <tr>
+            <th><i class="fas fa-hashtag"></i> ID</th>
+            <th><i class="fas fa-user"></i> Name</th>
+            <th><i class="fas fa-id-badge"></i> Reg No</th>
+            <th><i class="fas fa-eye"></i> Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse(\App\Models\Student::latest()->take(5)->get() as $student)
+            <tr>
+                <td>{{ $student->id }}</td>
+                <td>{{ $student->full_name ?? $student->name ?? 'N/A' }}</td>
+                <td>{{ $student->registration_number ?? $student->reg_no ?? 'N/A' }}</td>
+                <td>
+                    <a href="{{ route('students.show', $student) }}" style="color:#3b82f6;text-decoration:none;font-weight:600;">
+                        <i class="fas fa-folder-open"></i> Open
+                    </a>
+                </td>
+            </tr>
+        @empty
+            <tr>
+                <td colspan="4" style="text-align:center;color:#64748b;">No records found.</td>
+            </tr>
+        @endforelse
+    </tbody>
+</table>
 @endsection

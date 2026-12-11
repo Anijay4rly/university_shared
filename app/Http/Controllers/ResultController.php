@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Result;
-use App\Models\Semester;
-use App\Models\Student;
+use App\Models\ActivityLog;
+
 use Illuminate\Http\Request;
 
 class ResultController extends Controller
@@ -43,7 +42,7 @@ class ResultController extends Controller
 
         $semester = Semester::find($request->semester_id);
 
-        Result::create([
+        $result = Result::create([
             'student_id'  => $request->student_id,
             'semester_id' => $request->semester_id,
             'course_code' => $request->course_code,
@@ -54,6 +53,8 @@ class ResultController extends Controller
             'grade'       => $request->grade,
             'status'      => $request->status,
         ]);
+
+        ActivityLog::record('created', 'Academic', 'Recorded result (' . \->course_code . ' - ' . \->score . '%)', \);
 
         return redirect()->route('results.index')
             ->with('success', 'Result created successfully.');
@@ -100,6 +101,8 @@ class ResultController extends Controller
             'status'      => $request->status,
         ]);
 
+        ActivityLog::record('created', 'Academic', 'Recorded result (' . \->course_code . ' - ' . \->score . '%)', \);
+
         return redirect()->route('results.index')
             ->with('success', 'Result updated successfully.');
     }
@@ -107,6 +110,8 @@ class ResultController extends Controller
     public function destroy(Result $result)
     {
         $result->delete();
+        ActivityLog::record('created', 'Academic', 'Recorded result (' . \->course_code . ' - ' . \->score . '%)', \);
+
         return redirect()->route('results.index')
             ->with('success', 'Result deleted successfully.');
     }

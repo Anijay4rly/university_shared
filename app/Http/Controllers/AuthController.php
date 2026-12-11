@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
+
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,6 +32,7 @@ class AuthController extends Controller
         ]);
 
         Auth::login($user);
+        ActivityLog::record('login', 'Auth', 'Logged into the system', $user, $user->id);
 
         return redirect()->route('dashboard');
     }
@@ -53,12 +56,14 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+        ActivityLog::record('login', 'Auth', 'Logged into the system', $user, $user->id);
 
         return redirect()->route('dashboard');
     }
 
     public function logout(Request $request)
     {
+        if (auth()->check()) { ActivityLog::record('logout', 'Auth', 'Logged out of the system', auth()->user(), auth()->id()); }
         Auth::logout();
 
         $request->session()->invalidate();

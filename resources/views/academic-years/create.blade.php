@@ -5,122 +5,74 @@
 @endphp
 
 @section('content')
-    <div class="mb-8">
+    <div class="section-header">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-bold text-ink tracking-tight">Create Academic Year</h1>
-                <p class="text-slate-500 mt-1">Add a new academic session.</p>
+                <h1 class="section-title">Create Academic Year</h1>
+                <p class="section-subtitle">Add a new academic session.</p>
             </div>
-            <a href="{{ route('academic-years.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 border border-slate-200 text-ink text-sm font-medium rounded-xl hover:bg-slate-50 hover:text-brand-600 transition-colors">
-                <span>←</span> Back to Academic Years
+            <a href="{{ route('academic-years.index') }}" class="btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to list</span>
             </a>
         </div>
     </div>
 
-    @if ($errors->any())
-        <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 text-sm">
-            <ul class="list-disc list-inside space-y-1">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    <div class="stat-card form-card">
+        @if ($errors->any())
+            <div class="form-alert-error">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-    <div class="max-w-3xl">
         <form method="POST" action="{{ route('academic-years.store') }}">
             @csrf
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="space-y-6">
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex items-center gap-3 mb-5">
-                            <div class="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center text-brand-600 font-bold text-lg">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                            </div>
-                            <div>
-                                <h2 class="font-bold text-ink text-lg">Academic Year Information</h2>
-                                <p class="text-xs text-slate-500">Basic details for this academic session.</p>
-                            </div>
-                        </div>
-
-                        <div class="space-y-4">
-                            <div>
-                                <label for="year" class="block text-sm font-medium text-ink mb-1.5">Year <span class="text-red-500">*</span></label>
-                                <input type="text" name="year" id="year" required
-                                    value="{{ old('year') }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all"
-                                    placeholder="e.g. 2024/2025">
-                                @error('year')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-
-                            <div>
-                                <label for="start_date" class="block text-sm font-medium text-ink mb-1.5">Start Date <span class="text-red-500">*</span></label>
-                                <input type="date" name="start_date" id="start_date" required
-                                    value="{{ old('start_date') }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">
-                                @error('start_date')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-
-                            <div>
-                                <label for="end_date" class="block text-sm font-medium text-ink mb-1.5">End Date <span class="text-red-500">*</span></label>
-                                <input type="date" name="end_date" id="end_date" required
-                                    value="{{ old('end_date') }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">
-                                @error('end_date')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="year" class="form-label">Academic Year <span class="req">*</span></label>
+                    <input id="year" type="text" name="year" required value="{{ old('year') }}"
+                           placeholder="e.g. 2026/2027"
+                           class="form-control {{ $errors->has('year') ? 'is-invalid' : '' }}">
+                    @error('year') <div class="form-error">{{ $message }}</div> @enderror
                 </div>
 
-                <div class="space-y-6">
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex items-center gap-3 mb-5">
-                            <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 font-bold text-lg">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                            </div>
-                            <div>
-                                <h2 class="font-bold text-ink text-lg">Activation</h2>
-                                <p class="text-xs text-slate-500">Set this as the active academic year.</p>
-                            </div>
-                        </div>
+                <div class="form-group">
+                    <label for="is_active" class="form-label">Status</label>
+                    <select id="is_active" name="is_active" class="form-control {{ $errors->has('is_active') ? 'is-invalid' : '' }}">
+                        <option value="1" {{ (string) old('is_active', '1') === '1' ? 'selected' : '' }}>Active</option>
+                        <option value="0" {{ (string) old('is_active', '1') === '0' ? 'selected' : '' }}>Inactive</option>
+                    </select>
+                    @error('is_active') <div class="form-error">{{ $message }}</div> @enderror
+                </div>
 
-                        <div class="space-y-4">
-                            <div class="flex items-center">
-                                <input type="checkbox" name="is_active" id="is_active" {{ old('is_active', false) ? 'checked' : '' }}
-                                    class="w-4 h-4 text-brand-600 rounded border-slate-300 focus:ring-brand-500">
-                                <label for="is_active" class="ml-2 text-sm font-medium text-ink">Set as active academic year</label>
-                            </div>
-                            <p class="text-xs text-slate-400 ml-6">Only one academic year can be active at a time. Activating this year will deactivate the current one.</p>
-                        </div>
-                    </div>
+                <div class="form-group">
+                    <label for="start_date" class="form-label">Start Date <span class="req">*</span></label>
+                    <input id="start_date" type="date" name="start_date" required value="{{ old('start_date') }}"
+                           class="form-control {{ $errors->has('start_date') ? 'is-invalid' : '' }}">
+                    @error('start_date') <div class="form-error">{{ $message }}</div> @enderror
+                </div>
 
-                    <div class="bg-brand-50 rounded-2xl border border-brand-100 p-5">
-                        <div class="flex items-start gap-3">
-                            <div class="w-8 h-8 rounded-xl bg-brand-100 flex items-center justify-center text-brand-600 flex-shrink-0">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                            </div>
-                            <div>
-                                <p class="text-sm font-semibold text-ink mb-1">Tip</p>
-                                <p class="text-xs text-brand-700">End date must be after start date.</p>
-                            </div>
-                        </div>
-                    </div>
+                <div class="form-group">
+                    <label for="end_date" class="form-label">End Date <span class="req">*</span></label>
+                    <input id="end_date" type="date" name="end_date" required value="{{ old('end_date') }}"
+                           class="form-control {{ $errors->has('end_date') ? 'is-invalid' : '' }}">
+                    @error('end_date') <div class="form-error">{{ $message }}</div> @enderror
                 </div>
             </div>
 
-            <div class="mt-8 flex items-center gap-3 lg:justify-end">
-                <a href="{{ route('academic-years.index') }}" class="px-5 py-3 border border-slate-200 text-slate-600 font-medium rounded-xl text-sm hover:bg-slate-50 hover:text-ink transition-colors">
-                    Cancel
+            <div class="form-actions">
+                <a href="{{ route('academic-years.index') }}" class="btn-secondary">
+                    <i class="fas fa-times"></i>
+                    <span>Cancel</span>
                 </a>
-                <button type="submit" class="flex-1 lg:flex-none px-6 py-3 bg-brand-600 text-white font-medium rounded-xl text-sm hover:bg-brand-700 shadow-sm shadow-brand-600/20 hover:shadow-brand-600/30 transition-all">
-                    Create Academic Year
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i>
+                    <span>Save Academic Year</span>
                 </button>
             </div>
         </form>

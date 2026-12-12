@@ -56,7 +56,7 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
-        ActivityLog::record('login', 'Auth', 'Logged into the system', $user, $user->id);
+        ActivityLog::record('login', 'Auth', 'Logged into the system', auth()->user(), auth()->id());
 
         return redirect()->route('dashboard');
     }

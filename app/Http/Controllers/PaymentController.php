@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\Payment;
+use App\Models\Integration;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -59,7 +61,7 @@ class PaymentController extends Controller
             'status' => 'pending',
             'metadata' => ['ip' => $request->ip(), 'user_agent' => $request->userAgent()],
         ]);
-        ActivityLog::record('created', 'Finance', 'Created payment reference ' . \->reference . ' (' . (\->currency ?? 'TZS') . ' ' . number_format((float) \->amount, 2) . ')', \);
+        ActivityLog::record('created', 'Finance', 'Created payment reference ' . $payment->reference . ' (' . ($payment->currency ?? 'TZS') . ' ' . number_format((float) $payment->amount, 2) . ')', $payment);
 
         return redirect()->route('payments.show', $payment)
             ->with('success', 'Payment record created. Proceed to pay using the control number below.');

@@ -48,10 +48,113 @@
         /* Main Area */
         .main-wrapper { margin-left: var(--sidebar-w); flex: 1; min-width: 0; display: flex; flex-direction: column; transition: margin-left 0.22s ease; }
         .sidebar.collapsed ~ .main-wrapper { margin-left: var(--sidebar-collapsed); }
-        .topbar { height: 60px; background: #fff; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 50; }
-        .topbar h4 { font-size: 1rem; font-weight: 600; color: #0f172a; }
-        .user-pill { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; }
-        .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 0.8rem; flex-shrink: 0; }
+        /* Modern CMIS Top Bar */
+        .topbar {
+            min-height: 72px;
+            background: linear-gradient(110deg, #0f766e, #164e63, #1e3a5f);
+            color: #fff;
+            padding: 0 26px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            box-shadow: 0 4px 16px rgba(15,23,42,.12);
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+        .topbar-left, .topbar-right { display:flex; align-items:center; gap:16px; }
+        .topbar h4 { font-size:1.05rem; font-weight:650; color:#fff; letter-spacing:.2px; }
+        .topbar-toggle {
+            width:40px; height:40px; border:1px solid rgba(255,255,255,.13);
+            border-radius:11px; background:rgba(255,255,255,.08);
+            color:#fff; cursor:pointer; display:grid; place-items:center;
+            transition:.2s;
+        }
+        .topbar-toggle:hover, .topbar-icon-btn:hover { background:rgba(255,255,255,.17); }
+        .topbar-icon-wrap { position:relative; }
+        .topbar-icon-btn {
+            width:40px; height:40px; border:1px solid rgba(255,255,255,.12);
+            border-radius:11px; background:rgba(255,255,255,.07);
+            color:#e2e8f0; cursor:pointer; display:grid; place-items:center;
+            position:relative; transition:.2s;
+        }
+        .topbar-dot {
+            position:absolute; top:8px; right:8px; width:8px; height:8px;
+            background:#f97316; border:2px solid #172554; border-radius:50%;
+        }
+        .topbar-panel {
+            display:none; position:absolute; top:52px; right:0; width:290px;
+            background:#fff; color:#1e293b; border:1px solid #e2e8f0;
+            border-radius:13px; box-shadow:0 15px 40px rgba(15,23,42,.18);
+            padding:16px; z-index:120;
+        }
+        .topbar-panel.open { display:block; }
+        .topbar-panel h5 { font-size:.9rem; margin-bottom:10px; color:#0f172a; }
+        .topbar-empty { color:#64748b; font-size:.83rem; padding:14px 4px; }
+        .profile-trigger {
+            display:flex; align-items:center; gap:10px; padding:5px 10px 5px 6px;
+            border:1px solid rgba(255,255,255,.13); border-radius:13px;
+            background:rgba(255,255,255,.07); color:#fff; cursor:pointer;
+            text-align:left;
+        }
+        .profile-trigger:hover { background:rgba(255,255,255,.14); }
+        .profile-avatar {
+            width:39px; height:39px; border-radius:12px; background:#3b82f6;
+            color:#fff; display:grid; place-items:center; font-weight:750; font-size:.95rem;
+        }
+        .profile-info { display:flex; flex-direction:column; gap:3px; max-width:150px; }
+        .profile-name { font-size:.83rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .profile-role { color:#bfdbfe; font-size:.7rem; white-space:nowrap; }
+        .profile-summary {
+            padding: 13px;
+            margin-bottom: 7px;
+            border-radius: 10px;
+            background: linear-gradient(120deg, #ecfeff, #eff6ff);
+            border: 1px solid #ccfbf1;
+        }
+        .profile-summary-name { color: #134e4a; font-size: .9rem; font-weight: 750; }
+        .profile-summary-email { color: #475569; font-size: .75rem; margin-top: 4px; overflow-wrap: anywhere; }
+        .profile-summary-role { color: #0f766e; font-size: .72rem; margin-top: 5px; font-weight: 650; }
+        .profile-menu {
+            display:none; position:absolute; top:56px; right:0; width:220px;
+            background:#fff; color:#1e293b; border:1px solid #e2e8f0;
+            border-radius:13px; box-shadow:0 15px 40px rgba(15,23,42,.18);
+            padding:8px; z-index:120;
+        }
+        .profile-menu.open { display:block; }
+        .profile-menu a, .profile-menu button {
+            display:flex; align-items:center; gap:10px; width:100%; padding:11px 12px;
+            border:0; border-radius:8px; background:transparent; color:#334155;
+            text-decoration:none; font-size:.84rem; cursor:pointer; text-align:left;
+        }
+        .profile-menu a:hover { background:#f1f5f9; }
+        .profile-menu button { color:#dc2626; }
+        .profile-menu button:hover { background:#fef2f2; }
+        .profile-menu form { border-top:1px solid #e2e8f0; margin-top:5px; padding-top:5px; }
+        .topbar-divider { width:1px; height:30px; background:rgba(255,255,255,.15); }
+        @media(max-width:768px) {
+            .topbar { min-height:64px; padding:0 12px; gap:8px; }
+            .topbar-left, .topbar-right { gap:8px; }
+            .topbar h4 { font-size:.9rem; }
+            .topbar-toggle, .topbar-icon-btn { width:36px; height:36px; }
+            .profile-trigger { padding:4px; border:0; background:transparent; }
+            .profile-info, .profile-trigger > .fa-chevron-down { display:none; }
+            .profile-avatar { width:36px; height:36px; }
+            .topbar-panel { position:fixed; top:70px; right:10px; width:min(290px,calc(100vw - 20px)); }
+            .profile-summary {
+            padding: 13px;
+            margin-bottom: 7px;
+            border-radius: 10px;
+            background: linear-gradient(120deg, #ecfeff, #eff6ff);
+            border: 1px solid #ccfbf1;
+        }
+        .profile-summary-name { color: #134e4a; font-size: .9rem; font-weight: 750; }
+        .profile-summary-email { color: #475569; font-size: .75rem; margin-top: 4px; overflow-wrap: anywhere; }
+        .profile-summary-role { color: #0f766e; font-size: .72rem; margin-top: 5px; font-weight: 650; }
+        .profile-menu { top:50px; }
+        }
         .app-avatar { width: 32px; height: 32px; border-radius: 50%; background: #eff6ff; color: #2563eb; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
         .app-badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
         .content-area { padding: 20px; width: 100%; }
@@ -220,6 +323,57 @@
             .content-area { padding: 14px; }
             .flex.items-center.gap-3 { flex-wrap: wrap; }
         }
+            /* Clean white institutional topbar */
+        .topbar {
+            background: #ffffff !important;
+            color: #1e293b !important;
+            border-bottom: 1px solid #e5e7eb !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, .05) !important;
+        }
+
+        .topbar h4 {
+            color: #1e293b !important;
+            font-size: 1.08rem;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
+        }
+
+        .institution-topbar-logo {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            background: #ffffff;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .topbar-right {
+            color: #334155;
+        }
+
+        .topbar .profile-trigger,
+        .topbar .topbar-icon-btn {
+            color: #334155 !important;
+        }
+
+        .topbar .profile-trigger:hover,
+        .topbar .topbar-icon-btn:hover {
+            background: #f1f5f9 !important;
+        }
+
+        .topbar .profile-menu,
+        .topbar .topbar-panel {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, .10);
+        }
     </style>
 </head>
 <body>
@@ -260,17 +414,103 @@
     </aside>
     <div class="main-wrapper">
         <header class="topbar">
-            <h4>@yield('page-title', 'Dashboard')</h4>
-            <div class="user-pill">
-                <div class="avatar">{{ substr(auth()->user()->name ?? 'A', 0, 1) }}</div>
-                <span>{{ auth()->user()->name ?? 'Admin' }}</span>
+            <div class="topbar-left">
+    @php($institution = \App\Models\InstitutionSetting::current())
+
+    @if($institution->logo_path)
+        <img
+            src="{{ asset('storage/' . $institution->logo_path) }}"
+            alt="Institution Logo"
+            class="institution-topbar-logo"
+        >
+    @endif
+
+    <h4>{{ $institution->institution_name }}</h4>
+</div><div class="topbar-right">
+                <div class="topbar-icon-wrap">
+                    <button type="button" class="topbar-icon-btn" data-panel="notificationPanel" aria-label="Notifications" title="Notifications">
+                        <i class="far fa-bell"></i>
+                    </button>
+                    <div class="topbar-panel" id="notificationPanel">
+                        <h5><i class="far fa-bell"></i> Notifications</h5>
+                        <div class="topbar-empty">Hakuna taarifa mpya kwa sasa.</div>
+                    </div>
+                </div>
+
+                <div class="topbar-icon-wrap">
+                    <button type="button" class="topbar-icon-btn" data-panel="messagePanel" aria-label="Messages" title="Messages">
+                        <i class="far fa-envelope"></i>
+                    </button>
+                    <div class="topbar-panel" id="messagePanel">
+                        <h5><i class="far fa-envelope"></i> Messages</h5>
+                        <div class="topbar-empty">Hakuna ujumbe mpya kwa sasa.</div>
+                    </div>
+                </div>
+
+                <div class="topbar-divider"></div>
+
+                <div class="topbar-icon-wrap">
+                    <button type="button" class="profile-trigger" id="profileTrigger" aria-expanded="false">
+                        <span class="profile-avatar">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</span>
+                        <span class="profile-info">
+                            <span class="profile-name">{{ auth()->user()->name ?? 'User' }}</span>
+                            <span class="profile-role">{{ auth()->user()->roles->pluck('name')->join(', ') ?: 'CMIS User' }}</span>
+                        </span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+
+                    <div class="profile-menu" id="profileMenu">
+                        <div class="profile-summary">
+                            <div class="profile-summary-name">{{ auth()->user()->name }}</div>
+                            <div class="profile-summary-email">{{ auth()->user()->email }}</div>
+                            <div class="profile-summary-role">{{ auth()->user()->roles->pluck('name')->join(', ') }}</div>
+                        </div>
+                        <a href="{{ route('settings.edit') }}"><i class="fas fa-user"></i> Profile / Account Settings</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                        </form>
+                    </div>
+                </div>
             </div>
         </header>
         <main class="content-area">@yield('content')</main>
     </div>
     <script>
         const sidebar = document.getElementById('sidebar');
-        document.getElementById('toggleSidebar').addEventListener('click', () => sidebar.classList.toggle('collapsed'));
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('collapsed');
+        }
+
+        document.getElementById('toggleSidebar')?.addEventListener('click', toggleSidebar);
+
+
+        document.querySelectorAll('[data-panel]').forEach(button => {
+            button.addEventListener('click', () => {
+                const panel = document.getElementById(button.dataset.panel);
+                const wasOpen = panel.classList.contains('open');
+                document.querySelectorAll('.topbar-panel, .profile-menu').forEach(item => item.classList.remove('open'));
+                if (!wasOpen) panel.classList.add('open');
+            });
+        });
+
+        const profileTrigger = document.getElementById('profileTrigger');
+        const profileMenu = document.getElementById('profileMenu');
+
+        profileTrigger?.addEventListener('click', () => {
+            const wasOpen = profileMenu.classList.contains('open');
+            document.querySelectorAll('.topbar-panel, .profile-menu').forEach(item => item.classList.remove('open'));
+            profileMenu.classList.toggle('open', !wasOpen);
+            profileTrigger.setAttribute('aria-expanded', String(!wasOpen));
+        });
+
+        document.addEventListener('click', event => {
+            if (!event.target.closest('.topbar-icon-wrap')) {
+                document.querySelectorAll('.topbar-panel, .profile-menu').forEach(item => item.classList.remove('open'));
+                profileTrigger?.setAttribute('aria-expanded', 'false');
+            }
+        });
     </script>
 </body>
 </html>

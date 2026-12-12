@@ -1,0 +1,94 @@
+@extends('layouts.app')
+
+@section('title', 'Principal Dashboard')
+@section('page-title', 'Principal / Rector')
+
+@section('content')
+
+<div style="margin-bottom:24px;">
+    <h2 style="font-size:1.35rem;font-weight:750;color:#1e293b;margin-bottom:5px;">
+        Welcome, Principal / Rector
+    </h2>
+    <p style="color:#64748b;margin:0;">
+        Institutional overview and management summary.
+    </p>
+</div>
+
+<div class="stats-grid">
+    <a href="{{ route('students.index') }}" class="stat-card">
+        <div class="stat-top"><span>Total Students</span><i class="fas fa-user-graduate" style="color:#2563eb;"></i></div>
+        <div class="stat-val">{{ number_format($stats['students']) }}</div>
+    </a>
+
+    <a href="{{ route('workers.index') }}" class="stat-card">
+        <div class="stat-top"><span>Staff Members</span><i class="fas fa-users" style="color:#0891b2;"></i></div>
+        <div class="stat-val">{{ number_format($stats['workers']) }}</div>
+    </a>
+
+    <a href="{{ route('applications.index') }}" class="stat-card">
+        <div class="stat-top"><span>Total Applications</span><i class="fas fa-file-signature" style="color:#7c3aed;"></i></div>
+        <div class="stat-val">{{ number_format($stats['applications']) }}</div>
+    </a>
+
+    <a href="{{ route('applications.index') }}" class="stat-card">
+        <div class="stat-top"><span>Pending Applications</span><i class="fas fa-hourglass-half" style="color:#d97706;"></i></div>
+        <div class="stat-val">{{ number_format($stats['pending']) }}</div>
+    </a>
+
+    <a href="{{ route('departments.index') }}" class="stat-card">
+        <div class="stat-top"><span>Departments</span><i class="fas fa-building" style="color:#0d9488;"></i></div>
+        <div class="stat-val">{{ number_format($stats['departments']) }}</div>
+    </a>
+
+    <a href="{{ route('programmes.index') }}" class="stat-card">
+        <div class="stat-top"><span>Programmes</span><i class="fas fa-layer-group" style="color:#4f46e5;"></i></div>
+        <div class="stat-val">{{ number_format($stats['programmes']) }}</div>
+    </a>
+
+    <a href="{{ route('courses.index') }}" class="stat-card">
+        <div class="stat-top"><span>Courses</span><i class="fas fa-book-open" style="color:#059669;"></i></div>
+        <div class="stat-val">{{ number_format($stats['courses']) }}</div>
+    </a>
+
+    <a href="{{ route('results.index') }}" class="stat-card">
+        <div class="stat-top"><span>Academic Results</span><i class="fas fa-chart-line" style="color:#db2777;"></i></div>
+        <div class="stat-val">{{ number_format($stats['results']) }}</div>
+    </a>
+
+    <a href="{{ route('payments.index') }}" class="stat-card">
+        <div class="stat-top"><span>Payment Records</span><i class="fas fa-wallet" style="color:#0f766e;"></i></div>
+        <div class="stat-val">{{ number_format($stats['payments']) }}</div>
+    </a>
+</div>
+
+<div class="section-header" style="margin-top:30px;margin-bottom:16px;">
+    <div class="section-title">
+        <i class="fas fa-university" style="color:#2563eb;"></i>
+        Institutional Management
+    </div>
+    <div class="section-subtitle">Quick access to major institutional functions</div>
+</div>
+
+<div class="stats-grid">
+    <a href="{{ route('applications.index') }}" class="stat-card">
+        <div class="stat-top"><span>Admissions Management</span><i class="fas fa-user-plus" style="color:#7c3aed;"></i></div>
+        <div style="color:#64748b;font-size:.84rem;margin-top:10px;">Review and oversee student applications.</div>
+    </a>
+
+    <a href="{{ route('results.index') }}" class="stat-card">
+        <div class="stat-top"><span>Academic Performance</span><i class="fas fa-graduation-cap" style="color:#2563eb;"></i></div>
+        <div style="color:#64748b;font-size:.84rem;margin-top:10px;">Monitor examinations and academic results.</div>
+    </a>
+
+    <a href="{{ route('payments.index') }}" class="stat-card">
+        <div class="stat-top"><span>Finance Overview</span><i class="fas fa-coins" style="color:#059669;"></i></div>
+        <div style="color:#64748b;font-size:.84rem;margin-top:10px;">Review institutional payment records.</div>
+    </a>
+
+    <a href="{{ route('reports.index') }}" class="stat-card">
+        <div class="stat-top"><span>Institutional Reports</span><i class="fas fa-file-alt" style="color:#d97706;"></i></div>
+        <div style="color:#64748b;font-size:.84rem;margin-top:10px;">Access management and performance reports.</div>
+    </a>
+</div>
+
+@endsection

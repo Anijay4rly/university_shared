@@ -1,82 +1,139 @@
 @extends('layouts.app')
 
 @php
-    $title = 'Edit Permission | ' . config('app.name', 'Laravel');
+    $permSlug = $permission->name ?? 'Permission';
+    $permLabel = $permission->title ?? ucwords(str_replace(['_', '-'], ' ', $permSlug));
+    $title = 'Edit ' . $permLabel . ' | ' . config('app.name', 'Laravel');
 @endphp
 
 @section('content')
+    <style>
+        .perm-edit-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            margin-bottom: 18px;
+        }
+        .perm-edit-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .perm-edit-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .perm-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        @media (max-width: 820px) {
+            .perm-edit-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
     <div class="section-header">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-                <h1 class="section-title">Edit Permission</h1>
-                <p class="section-subtitle">Update {{ $permission->name }}.</p>
+                <h1 class="section-title flex items-center gap-2">
+                    <i class="fas fa-key text-brand-600"></i>
+                    <span>Edit Permission: {{ $permLabel }}</span>
+                </h1>
+                <p class="section-subtitle flex flex-wrap items-center gap-3 mt-1">
+                    <span class="inline-flex items-center gap-1.5">
+                        <i class="fas fa-tag text-slate-400"></i>
+                        <span>{{ $permSlug }}</span>
+                    </span>
+                </p>
             </div>
-            <a href="{{ route('permissions.index') }}" class="btn-secondary">
-                <span>←</span> Back to Permissions
-            </a>
+
+            <div class="flex flex-wrap items-center gap-2">
+                @if (\Illuminate\Support\Facades\Route::has('permissions.show'))
+                    <a href="{{ route('permissions.show', $permission) }}" class="btn-secondary" style="text-decoration:none;">
+                        <i class="fas fa-eye"></i>
+                        <span>View Permission</span>
+                    </a>
+                @endif
+
+                @if (\Illuminate\Support\Facades\Route::has('permissions.index'))
+                    <a href="{{ route('permissions.index') }}" class="btn-secondary" style="text-decoration:none;">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>All Permissions</span>
+                    </a>
+                @endif
+            </div>
         </div>
     </div>
 
-    @if ($errors->any())
-        <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 text-sm">
-            <ul class="list-disc list-inside space-y-1">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    <form method="POST" action="{{ route('permissions.update', $permission) }}">
+        @csrf
+        @method('PUT')
 
-    <div class="max-w-xl mx-auto">
-        <form method="POST" action="{{ route('permissions.update', $permission) }}">
-            @csrf
-            @method('PUT')
-
-            <div class="card-section max-w-lg">
-                <div class="card-section-title">
-                    <div class="card-icon bg-amber-50 text-amber-600">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2-5 2z" /></svg>
-                    </div>
-                    <div>
-                        <h2 class="font-bold text-ink text-lg">Permission Details</h2>
-                        <p class="text-xs text-slate-500">Update this permission's information.</p>
-                    </div>
-                </div>
-
-                <div class="space-y-4">
-                    <div>
-                        <label for="name" class="form-label">Permission Name</label>
-                        <input type="text" name="name" id="name" required
-                            value="{{ old('name', $permission->name) }}"
-                            class="form-input {{ $errors->has('name') ? 'border-red-400' : '' }}"
-                            placeholder="e.g. edit_users">
-                        @error('name')
-                            <p class="form-error">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <div>
-                        <label for="slug" class="form-label">Slug</label>
-                        <input type="text" name="slug" id="slug" required
-                            value="{{ old('slug', $permission->slug) }}"
-                            class="form-input {{ $errors->has('slug') ? 'border-red-400' : '' }}"
-                            placeholder="e.g. edit_users">
-                        <p class="mt-1 text-xs text-slate-400">URL-friendly identifier, lowercase and hyphenated.</p>
-                        @error('slug')
-                            <p class="form-error">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
+        <div class="perm-edit-card">
+            <div class="perm-edit-head">
+                <h2 class="text-base font-bold text-ink flex items-center gap-2 m-0">
+                    <i class="fas fa-sliders-h text-brand-600"></i>
+                    <span>Permission Details</span>
+                </h2>
             </div>
 
-            <div class="section-actions">
-                <a href="{{ route('permissions.index') }}" class="btn-secondary">
-                    Cancel
-                </a>
+            <div class="perm-edit-grid">
+                <div class="perm-field">
+                    <label for="name" class="form-label flex items-center gap-1.5">
+                        <i class="fas fa-code text-slate-500"></i>
+                        <span>Permission Name / Key</span>
+                    </label>
+                    <input id="name" type="text" name="name" value="{{ old('name', $permission->name) }}"
+                           class="form-input" required>
+                    @error('name')
+                        <div class="text-xs text-red-600 flex items-center gap-1">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>{{ $message }}</span>
+                        </div>
+                    @enderror
+                </div>
+
+                @if (\Illuminate\Support\Facades\Schema::hasColumn('permissions', 'title'))
+                    <div class="perm-field">
+                        <label for="title" class="form-label flex items-center gap-1.5">
+                            <i class="fas fa-font text-slate-500"></i>
+                            <span>Display Title</span>
+                        </label>
+                        <input id="title" type="text" name="title" value="{{ old('title', $permission->title) }}"
+                               class="form-input">
+                        @error('title')
+                            <div class="text-xs text-red-600 flex items-center gap-1">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span>{{ $message }}</span>
+                            </div>
+                        @enderror
+                    </div>
+                @endif
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 mt-6 pt-4 border-t border-slate-200">
+                @if (\Illuminate\Support\Facades\Route::has('permissions.show'))
+                    <a href="{{ route('permissions.show', $permission) }}" class="btn-secondary" style="text-decoration:none;">
+                        <i class="fas fa-times"></i>
+                        <span>Cancel</span>
+                    </a>
+                @endif
                 <button type="submit" class="btn-primary">
-                    Update Permission
+                    <i class="fas fa-save"></i>
+                    <span>Save Changes</span>
                 </button>
             </div>
-        </form>
-    </div>
+        </div>
+    </form>
 @endsection

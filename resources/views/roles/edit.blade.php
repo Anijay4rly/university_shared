@@ -1,131 +1,261 @@
 @extends('layouts.app')
 
 @php
-    $title = 'Edit Role | ' . config('app.name', 'Laravel');
+    $roleName = $role->name ?? 'Role';
+    $title = 'Edit ' . $roleName . ' | ' . config('app.name', 'Laravel');
+    $allPermissions = ($permissions ?? collect())->sortBy('name')->values();
+    $assignedIds = old('permissions', ($role->permissions ?? collect())->pluck('id')->all());
+    $assignedIds = array_map('intval', is_array($assignedIds) ? $assignedIds : []);
 @endphp
 
 @section('content')
-    <div class="mb-8">
+    <style>
+        .role-edit-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            margin-bottom: 18px;
+        }
+        .role-edit-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .role-edit-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .role-perm-check-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+            cursor: pointer;
+        }
+        .role-perm-check-card:hover {
+            border-color: #93c5fd;
+            background: #f0f7ff;
+        }
+        .role-perm-check-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .role-perm-check-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .role-perm-code {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            border-radius: 7px;
+            background: #e0e7ff;
+            color: #1e3a8a;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            white-space: nowrap;
+        }
+        @media (max-width: 860px) {
+            .role-edit-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <div class="section-header">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-bold text-ink tracking-tight">Edit Role</h1>
-                <p class="text-slate-500 mt-1">Update {{ $role->name }} and its permissions.</p>
+                <h1 class="section-title flex items-center gap-2">
+                    <i class="fas fa-user-cog text-brand-600"></i>
+                    <span>Edit Role: {{ $roleName }}</span>
+                </h1>
+                <p class="section-subtitle flex flex-wrap items-center gap-3 mt-1">
+                    <span class="inline-flex items-center gap-1.5">
+                        <i class="fas fa-key text-slate-400"></i>
+                        <span><strong id="selectedPermCount">{{ count($assignedIds) }}</strong> of {{ $allPermissions->count() }} Permissions Selected</span>
+                    </span>
+                </p>
             </div>
-            <a href="{{ route('roles.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 border border-slate-200 text-ink text-sm font-medium rounded-xl hover:bg-slate-50 hover:text-brand-600 transition-colors">
-                <span>←</span> Back to Roles
-            </a>
+
+            <div class="flex flex-wrap items-center gap-2">
+                @if (\Illuminate\Support\Facades\Route::has('roles.show'))
+                    <a href="{{ route('roles.show', $role) }}" class="btn-secondary" style="text-decoration:none;">
+                        <i class="fas fa-eye"></i>
+                        <span>View Role</span>
+                    </a>
+                @endif
+
+                @if (\Illuminate\Support\Facades\Route::has('roles.index'))
+                    <a href="{{ route('roles.index') }}" class="btn-secondary" style="text-decoration:none;">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>All Roles</span>
+                    </a>
+                @endif
+            </div>
         </div>
     </div>
 
-    @if ($errors->any())
-        <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 text-sm">
-            <ul class="list-disc list-inside space-y-1">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+    <form method="POST" action="{{ route('roles.update', $role) }}">
+        @csrf
+        @method('PUT')
+
+        <div class="role-edit-card">
+            <div class="role-edit-head">
+                <h2 class="text-base font-bold text-ink flex items-center gap-2 m-0">
+                    <i class="fas fa-id-badge text-brand-600"></i>
+                    <span>Role Details</span>
+                </h2>
+            </div>
+
+            <div class="max-w-lg">
+                <label for="name" class="form-label flex items-center gap-1.5">
+                    <i class="fas fa-tag text-slate-500"></i>
+                    <span>Role Name</span>
+                </label>
+                <input id="name" type="text" name="name" value="{{ old('name', $role->name) }}"
+                       class="form-input mt-1" required>
+                @error('name')
+                    <div class="text-xs text-red-600 mt-1 flex items-center gap-1">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>{{ $message }}</span>
+                    </div>
+                @enderror
+            </div>
         </div>
-    @endif
 
-    <div class="max-w-3xl">
-        <form method="POST" action="{{ route('roles.update', $role) }}">
-            @csrf
-            @method('PUT')
+        <div class="role-edit-card">
+            <div class="role-edit-head">
+                <h2 class="text-base font-bold text-ink flex items-center gap-2 m-0">
+                    <i class="fas fa-shield-alt text-brand-600"></i>
+                    <span>Assign Permissions</span>
+                </h2>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="space-y-6">
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex items-center gap-3 mb-5">
-                            <div class="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center text-brand-600 font-bold text-lg">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 008 0z" /></svg>
-                            </div>
-                            <div>
-                                <h2 class="font-bold text-ink text-lg">Role Information</h2>
-                                <p class="text-xs text-slate-500">Basic details for this role.</p>
-                            </div>
-                        </div>
-
-                        <div class="space-y-4">
-                            <div>
-                                <label for="name" class="block text-sm font-medium text-ink mb-1.5">Role Name</label>
-                                <input type="text" name="name" id="name" required
-                                    value="{{ old('name', $role->name) }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all"
-                                    placeholder="e.g. Administrator">
-                                @error('name')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-
-                            <div>
-                                <label for="slug" class="block text-sm font-medium text-ink mb-1.5">Slug</label>
-                                <input type="text" name="slug" id="slug" required
-                                    value="{{ old('slug', $role->slug) }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all"
-                                    placeholder="e.g. administrator">
-                                <p class="mt-1 text-xs text-slate-400">URL-friendly identifier, lowercase and hyphenated.</p>
-                                @error('slug')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-
-                            <div>
-                                <label for="description" class="block text-sm font-medium text-ink mb-1.5">Description</label>
-                                <textarea name="description" id="description" rows="4"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">{{ old('description', $role->description) }}</textarea>
-                                @error('description')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="space-y-6">
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <div class="flex items-center gap-3 mb-5">
-                            <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 font-bold text-lg">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
-                            </div>
-                            <div>
-                                <h2 class="font-bold text-ink text-lg">Assign Permissions</h2>
-                                <p class="text-xs text-slate-500">Select what this role can do.</p>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            @foreach ($permissions as $permission)
-                                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:border-brand-300 hover:bg-brand-50 transition-colors group">
-                                    <input type="checkbox" name="permissions[]" value="{{ $permission->id }}" {{ in_array($permission->id, $selectedPermissionIds) ? 'checked' : '' }}
-                                        class="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-600 checked:bg-brand-600 checked:border-brand-600">
-                                    <span class="text-sm text-slate-600 group-hover:text-ink transition-colors">{{ $permission->name }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <div class="bg-brand-50 rounded-2xl border border-brand-100 p-5">
-                        <div class="flex items-start gap-3">
-                            <div class="w-8 h-8 rounded-xl bg-brand-100 flex items-center justify-center text-brand-600 flex-shrink-0">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                            </div>
-                            <div>
-                                <p class="text-sm font-semibold text-ink mb-1">Tip</p>
-                                <p class="text-xs text-brand-700">Changes apply immediately to all users with this role.</p>
-                            </div>
-                        </div>
-                    </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="selectAllPerms" class="btn-secondary">
+                        <i class="fas fa-check-square"></i>
+                        <span>Select All</span>
+                    </button>
+                    <button type="button" id="clearAllPerms" class="btn-secondary">
+                        <i class="fas fa-square"></i>
+                        <span>Clear All</span>
+                    </button>
                 </div>
             </div>
 
-            <div class="mt-8 flex items-center gap-3 lg:justify-end">
-                <a href="{{ route('roles.index') }}" class="px-5 py-3 border border-slate-200 text-slate-600 font-medium rounded-xl text-sm hover:bg-slate-50 hover:text-ink transition-colors">
-                    Cancel
-                </a>
-                <button type="submit" class="flex-1 lg:flex-none px-6 py-3 bg-brand-600 text-white font-medium rounded-xl text-sm hover:bg-brand-700 shadow-sm shadow-brand-600/20 hover:shadow-brand-600/30 transition-all">
-                    Update Role
+            @if ($allPermissions->count() > 0)
+                <div class="role-edit-grid">
+                    @foreach ($allPermissions as $permission)
+                        @php
+                            $slug = strtolower((string) ($permission->name ?? ''));
+                            $label = $permission->title ?? ucwords(str_replace(['_', '-'], ' ', $slug));
+                            $isChecked = in_array((int) $permission->id, $assignedIds, true);
+                            $icon = match (true) {
+                                str_contains($slug, 'dashboard') => 'fa-tachometer-alt',
+                                str_contains($slug, 'payment') => 'fa-money-bill-wave',
+                                str_contains($slug, 'finance') => 'fa-coins',
+                                str_contains($slug, 'report') => 'fa-chart-line',
+                                str_contains($slug, 'procurement') => 'fa-boxes',
+                                str_contains($slug, 'result') => 'fa-graduation-cap',
+                                str_contains($slug, 'role') => 'fa-user-tag',
+                                str_contains($slug, 'permission') => 'fa-lock',
+                                str_contains($slug, 'setting') => 'fa-cog',
+                                default => 'fa-check-circle',
+                            };
+                        @endphp
+                        <label class="role-perm-check-card">
+                            <span class="role-perm-check-left">
+                                <input type="checkbox"
+                                       name="permissions[]"
+                                       value="{{ $permission->id }}"
+                                       class="perm-checkbox rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                                       {{ $isChecked ? 'checked' : '' }}>
+                                <span class="role-perm-check-icon">
+                                    <i class="fas {{ $icon }}"></i>
+                                </span>
+                                <span>
+                                    <span class="block font-semibold text-ink text-sm">{{ $label }}</span>
+                                    <span class="block text-xs text-slate-500">Permission</span>
+                                </span>
+                            </span>
+
+                            <span class="role-perm-code">
+                                <i class="fas fa-code"></i>
+                                <span>{{ $permission->name }}</span>
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+            @else
+                <div class="py-6 text-slate-500 flex items-center gap-2">
+                    <i class="fas fa-info-circle"></i>
+                    <span>No permissions available.</span>
+                </div>
+            @endif
+
+            <div class="flex flex-wrap items-center justify-end gap-2 mt-6 pt-4 border-t border-slate-200">
+                @if (\Illuminate\Support\Facades\Route::has('roles.show'))
+                    <a href="{{ route('roles.show', $role) }}" class="btn-secondary" style="text-decoration:none;">
+                        <i class="fas fa-times"></i>
+                        <span>Cancel</span>
+                    </a>
+                @endif
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i>
+                    <span>Save Changes</span>
                 </button>
             </div>
-        </form>
-    </div>
+        </div>
+    </form>
+
+    <script>
+        (function () {
+            const boxes = Array.from(document.querySelectorAll('.perm-checkbox'));
+            const counter = document.getElementById('selectedPermCount');
+            const selectAllBtn = document.getElementById('selectAllPerms');
+            const clearAllBtn = document.getElementById('clearAllPerms');
+
+            function refreshCount() {
+                if (counter) {
+                    counter.textContent = boxes.filter(b => b.checked).length;
+                }
+            }
+
+            boxes.forEach(b => b.addEventListener('change', refreshCount));
+            if (selectAllBtn) {
+                selectAllBtn.addEventListener('click', function () {
+                    boxes.forEach(b => { b.checked = true; });
+                    refreshCount();
+                });
+            }
+            if (clearAllBtn) {
+                clearAllBtn.addEventListener('click', function () {
+                    boxes.forEach(b => { b.checked = false; });
+                    refreshCount();
+                });
+            }
+        })();
+    </script>
 @endsection

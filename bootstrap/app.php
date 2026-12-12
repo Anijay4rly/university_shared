@@ -12,7 +12,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->appendToGroup('web', \App\Http\Middleware\TrackUserActivity::class);
+        $middleware->appendToGroup('web', [
+            \App\Http\Middleware\TrackUserActivity::class,
+            \App\Http\Middleware\EnforceRoutePermissions::class,
+        ]);
+        $middleware->alias([
+            'permission' => \App\Http\Middleware\CheckPermission::class,
+        ]);
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {

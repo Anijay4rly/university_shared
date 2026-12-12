@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\InstitutionSetting;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -80,7 +81,7 @@ class InstitutionSettingController extends Controller
         $setting->address = $validated['address'] ?? null;
         $setting->website = $validated['website'] ?? null;
         $setting->save();
-        ActivityLog::record('updated', 'Settings', 'Updated institution settings for ' . \->institution_name, \);
+        ActivityLog::record('updated', 'Settings', 'Updated institution settings for ' . $setting->institution_name, $setting);
 
         return redirect()->route('settings.edit')
             ->with('success', 'Settings saved.');

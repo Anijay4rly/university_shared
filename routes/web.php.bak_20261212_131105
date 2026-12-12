@@ -1,0 +1,345 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\UserRoleController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::get('/register', [AuthController::class, 'registerForm'])->name('register');
+Route::post('/register', [AuthController::class, 'register']);
+
+Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Public application route (open to all)
+Route::get('/apply', [\App\Http\Controllers\ApplicationController::class, 'create'])->name('apply');
+Route::post('/apply', [\App\Http\Controllers\ApplicationController::class, 'store'])->name('apply.store');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::prefix('users')->name('users.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\UsersController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\UsersController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\UsersController::class, 'store'])->name('store');
+        Route::get('/{user}', [\App\Http\Controllers\UsersController::class, 'show'])->name('show');
+        Route::get('/{user}/edit', [\App\Http\Controllers\UsersController::class, 'edit'])->name('edit');
+        Route::put('/{user}', [\App\Http\Controllers\UsersController::class, 'update'])->name('update');
+        Route::delete('/{user}', [\App\Http\Controllers\UsersController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('roles')->name('roles.')->group(function () {
+        Route::get('/', [RoleController::class, 'index'])->name('index');
+        Route::get('/create', [RoleController::class, 'create'])->name('create');
+        Route::post('/', [RoleController::class, 'store'])->name('store');
+        Route::get('/{role}', [RoleController::class, 'show'])->name('show');
+        Route::get('/{role}/edit', [RoleController::class, 'edit'])->name('edit');
+        Route::put('/{role}', [RoleController::class, 'update'])->name('update');
+        Route::delete('/{role}', [RoleController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('permissions')->name('permissions.')->group(function () {
+        Route::get('/', [PermissionController::class, 'index'])->name('index');
+        Route::get('/create', [PermissionController::class, 'create'])->name('create');
+        Route::post('/', [PermissionController::class, 'store'])->name('store');
+        Route::get('/{permission}', [PermissionController::class, 'show'])->name('show');
+        Route::get('/{permission}/edit', [PermissionController::class, 'edit'])->name('edit');
+        Route::put('/{permission}', [PermissionController::class, 'update'])->name('update');
+        Route::delete('/{permission}', [PermissionController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('user-roles')->name('user-roles.')->group(function () {
+        Route::get('/', [UserRoleController::class, 'index'])->name('index');
+        Route::get('/create', [UserRoleController::class, 'create'])->name('create');
+        Route::post('/', [UserRoleController::class, 'store'])->name('store');
+        Route::get('/{userRole}', [UserRoleController::class, 'show'])->name('show');
+        Route::get('/{userRole}/edit', [UserRoleController::class, 'edit'])->name('edit');
+        Route::put('/{userRole}', [UserRoleController::class, 'update'])->name('update');
+        Route::delete('/{userRole}', [UserRoleController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('students')->name('students.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\StudentController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\StudentController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\StudentController::class, 'store'])->name('store');
+        Route::get('/{student}', [\App\Http\Controllers\StudentController::class, 'show'])->name('show');
+        Route::get('/{student}/edit', [\App\Http\Controllers\StudentController::class, 'edit'])->name('edit');
+        Route::put('/{student}', [\App\Http\Controllers\StudentController::class, 'update'])->name('update');
+        Route::delete('/{student}', [\App\Http\Controllers\StudentController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('workers')->name('workers.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\WorkerController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\WorkerController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\WorkerController::class, 'store'])->name('store');
+        Route::get('/{worker}', [\App\Http\Controllers\WorkerController::class, 'show'])->name('show');
+        Route::get('/{worker}/edit', [\App\Http\Controllers\WorkerController::class, 'edit'])->name('edit');
+        Route::put('/{worker}', [\App\Http\Controllers\WorkerController::class, 'update'])->name('update');
+        Route::delete('/{worker}', [\App\Http\Controllers\WorkerController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('results')->name('results.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ResultController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\ResultController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\ResultController::class, 'store'])->name('store');
+        Route::get('/{result}', [\App\Http\Controllers\ResultController::class, 'show'])->name('show');
+        Route::get('/{result}/edit', [\App\Http\Controllers\ResultController::class, 'edit'])->name('edit');
+        Route::put('/{result}', [\App\Http\Controllers\ResultController::class, 'update'])->name('update');
+        Route::delete('/{result}', [\App\Http\Controllers\ResultController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('departments')->name('departments.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\DepartmentController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\DepartmentController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\DepartmentController::class, 'store'])->name('store');
+        Route::get('/{department}', [\App\Http\Controllers\DepartmentController::class, 'show'])->name('show');
+        Route::get('/{department}/edit', [\App\Http\Controllers\DepartmentController::class, 'edit'])->name('edit');
+        Route::put('/{department}', [\App\Http\Controllers\DepartmentController::class, 'update'])->name('update');
+        Route::delete('/{department}', [\App\Http\Controllers\DepartmentController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('programmes')->name('programmes.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ProgrammeController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\ProgrammeController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\ProgrammeController::class, 'store'])->name('store');
+        Route::get('/{programme}', [\App\Http\Controllers\ProgrammeController::class, 'show'])->name('show');
+        Route::get('/{programme}/edit', [\App\Http\Controllers\ProgrammeController::class, 'edit'])->name('edit');
+        Route::put('/{programme}', [\App\Http\Controllers\ProgrammeController::class, 'update'])->name('update');
+        Route::delete('/{programme}', [\App\Http\Controllers\ProgrammeController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('courses')->name('courses.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\CourseController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\CourseController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\CourseController::class, 'store'])->name('store');
+        Route::get('/{course}', [\App\Http\Controllers\CourseController::class, 'show'])->name('show');
+        Route::get('/{course}/edit', [\App\Http\Controllers\CourseController::class, 'edit'])->name('edit');
+        Route::put('/{course}', [\App\Http\Controllers\CourseController::class, 'update'])->name('update');
+        Route::delete('/{course}', [\App\Http\Controllers\CourseController::class, 'destroy'])->name('destroy');
+    });
+
+    // Grade management
+    Route::prefix('grades')->name('grades.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\GradeController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\GradeController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\GradeController::class, 'store'])->name('store');
+        Route::get('/{grade}', [\App\Http\Controllers\GradeController::class, 'show'])->name('show');
+        Route::get('/{grade}/edit', [\App\Http\Controllers\GradeController::class, 'edit'])->name('edit');
+        Route::put('/{grade}', [\App\Http\Controllers\GradeController::class, 'update'])->name('update');
+        Route::delete('/{grade}', [\App\Http\Controllers\GradeController::class, 'destroy'])->name('destroy');
+    });
+
+    // Education level management (NTA 4, 5, 6, 7) bound to grades
+    Route::prefix('education-levels')->name('education-levels.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\EducationLevelController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\EducationLevelController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\EducationLevelController::class, 'store'])->name('store');
+        Route::get('/{level}', [\App\Http\Controllers\EducationLevelController::class, 'show'])->name('show');
+        Route::get('/{level}/edit', [\App\Http\Controllers\EducationLevelController::class, 'edit'])->name('edit');
+        Route::put('/{level}', [\App\Http\Controllers\EducationLevelController::class, 'update'])->name('update');
+        Route::delete('/{level}', [\App\Http\Controllers\EducationLevelController::class, 'destroy'])->name('destroy');
+    });
+
+    // Academic year management
+    Route::prefix('academic-years')->name('academic-years.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\AcademicYearController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\AcademicYearController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\AcademicYearController::class, 'store'])->name('store');
+        Route::get('/{year}', [\App\Http\Controllers\AcademicYearController::class, 'show'])->name('show');
+        Route::get('/{year}/edit', [\App\Http\Controllers\AcademicYearController::class, 'edit'])->name('edit');
+        Route::put('/{year}', [\App\Http\Controllers\AcademicYearController::class, 'update'])->name('update');
+        Route::delete('/{year}', [\App\Http\Controllers\AcademicYearController::class, 'destroy'])->name('destroy');
+        Route::post('/{year}/activate', [\App\Http\Controllers\AcademicYearController::class, 'activate'])->name('activate');
+    });
+
+    // Semester management
+    Route::prefix('semesters')->name('semesters.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\SemesterController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\SemesterController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\SemesterController::class, 'store'])->name('store');
+        Route::get('/{semester}', [\App\Http\Controllers\SemesterController::class, 'show'])->name('show');
+        Route::get('/{semester}/edit', [\App\Http\Controllers\SemesterController::class, 'edit'])->name('edit');
+        Route::put('/{semester}', [\App\Http\Controllers\SemesterController::class, 'update'])->name('update');
+        Route::delete('/{semester}', [\App\Http\Controllers\SemesterController::class, 'destroy'])->name('destroy');
+    });
+
+    // Admin application management (auth required)
+    Route::prefix('applications')->name('applications.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ApplicationController::class, 'index'])->name('index');
+        Route::get('/{application}', [\App\Http\Controllers\ApplicationController::class, 'show'])->name('show');
+        Route::get('/{application}/download-document', [\App\Http\Controllers\ApplicationController::class, 'downloadDocument'])->name('download-document');
+        Route::put('/{application}/status', [\App\Http\Controllers\ApplicationController::class, 'updateStatus'])->name('status');
+        Route::post('/{application}/convert-to-student', [\App\Http\Controllers\ApplicationController::class, 'convertToStudent'])->name('convert-to-student');
+        Route::delete('/{application}', [\App\Http\Controllers\ApplicationController::class, 'destroy'])->name('destroy');
+    });
+
+    // Integration management (auth required)
+    Route::prefix('integrations')->name('integrations.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\IntegrationController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\IntegrationController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\IntegrationController::class, 'store'])->name('store');
+        Route::get('/{integration}', [\App\Http\Controllers\IntegrationController::class, 'show'])->name('show');
+        Route::get('/{integration}/edit', [\App\Http\Controllers\IntegrationController::class, 'edit'])->name('edit');
+        Route::put('/{integration}', [\App\Http\Controllers\IntegrationController::class, 'update'])->name('update');
+        Route::delete('/{integration}', [\App\Http\Controllers\IntegrationController::class, 'destroy'])->name('destroy');
+        Route::post('/{integration}/control-number', [\App\Http\Controllers\IntegrationController::class, 'generateControlNumber'])->name('control-number');
+        Route::post('/{integration}/test', [\App\Http\Controllers\IntegrationController::class, 'testConnection'])->name('test');
+    });
+
+    // Payments (auth required)
+    Route::prefix('payments')->name('payments.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\PaymentController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\PaymentController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\PaymentController::class, 'store'])->name('store');
+        Route::get('/{payment}', [\App\Http\Controllers\PaymentController::class, 'show'])->name('show');
+        Route::post('/{payment}/complete', [\App\Http\Controllers\PaymentController::class, 'complete'])->name('complete');
+    });
+    // Institution & Front Page Settings
+    Route::get('/settings', [\App\Http\Controllers\InstitutionSettingController::class, 'edit'])->name('settings.edit');
+    Route::put('/settings', [\App\Http\Controllers\InstitutionSettingController::class, 'update'])->name('settings.update');
+    Route::get('/reports', [\App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
+    Route::get('/activity-logs', [\App\Http\Controllers\ActivityLogController::class, 'index'])->name('activity-logs.index');
+});
+
+
+// Route-level permission protection
+$permissionMap = [
+    'view_dashboard' => [
+        'dashboard',
+    ],
+
+    'view_users' => [
+        'users.index', 'users.show',
+        'user-roles.index', 'user-roles.show', 'user-roles.edit',
+    ],
+    'create_users' => ['users.create', 'users.store'],
+    'edit_users' => ['users.edit', 'users.update'],
+    'delete_users' => ['users.destroy'],
+
+    'view_roles' => ['roles.index', 'roles.show'],
+    'create_roles' => ['roles.create', 'roles.store'],
+    'edit_roles' => ['roles.edit', 'roles.update'],
+    'delete_roles' => ['roles.destroy'],
+
+    'view_permissions' => ['permissions.index', 'permissions.show'],
+    'manage_permissions' => [
+        'permissions.create', 'permissions.store',
+        'permissions.edit', 'permissions.update', 'permissions.destroy',
+    ],
+
+    'assign_roles' => [
+        'user-roles.create', 'user-roles.store',
+        'user-roles.update', 'user-roles.destroy',
+    ],
+
+    'view_students' => ['students.index', 'students.show'],
+    'create_students' => ['students.create', 'students.store'],
+    'edit_students' => ['students.edit', 'students.update'],
+    'delete_students' => ['students.destroy'],
+
+    'view_workers' => ['workers.index', 'workers.show'],
+    'create_workers' => ['workers.create', 'workers.store'],
+    'edit_workers' => ['workers.edit', 'workers.update'],
+    'delete_workers' => ['workers.destroy'],
+
+    'view_results' => ['results.index', 'results.show'],
+    'enter_results' => ['results.create', 'results.store'],
+    'edit_results' => [
+        'results.edit', 'results.update', 'results.destroy',
+    ],
+
+    'view_academic_structure' => [
+        'departments.index', 'departments.show',
+        'programmes.index', 'programmes.show',
+        'courses.index', 'courses.show',
+        'grades.index', 'grades.show',
+        'education-levels.index', 'education-levels.show',
+    ],
+    'manage_academic_structure' => [
+        'departments.create', 'departments.store', 'departments.edit',
+        'departments.update', 'departments.destroy',
+        'programmes.create', 'programmes.store', 'programmes.edit',
+        'programmes.update', 'programmes.destroy',
+        'courses.create', 'courses.store', 'courses.edit',
+        'courses.update', 'courses.destroy',
+        'grades.create', 'grades.store', 'grades.edit',
+        'grades.update', 'grades.destroy',
+        'education-levels.create', 'education-levels.store',
+        'education-levels.edit', 'education-levels.update',
+        'education-levels.destroy',
+    ],
+
+    'view_academic_calendar' => [
+        'academic-years.index', 'academic-years.show',
+        'semesters.index', 'semesters.show',
+    ],
+    'manage_academic_calendar' => [
+        'academic-years.create', 'academic-years.store',
+        'academic-years.edit', 'academic-years.update',
+        'academic-years.destroy', 'academic-years.activate',
+        'semesters.create', 'semesters.store',
+        'semesters.edit', 'semesters.update', 'semesters.destroy',
+    ],
+
+    'view_applications' => [
+        'applications.index', 'applications.show',
+    ],
+    'manage_applications' => [
+        'applications.status', 'applications.destroy',
+    ],
+
+    'view_payments' => ['payments.index', 'payments.show'],
+    'record_payments' => ['payments.create', 'payments.store'],
+    'manage_payments' => ['payments.complete'],
+
+    'manage_settings' => [
+        'settings.edit', 'settings.update',
+        'integrations.index', 'integrations.create',
+        'integrations.store', 'integrations.show',
+        'integrations.edit', 'integrations.update',
+        'integrations.destroy', 'integrations.control-number',
+        'integrations.test',
+    ],
+
+    'view_reports' => ['reports.index'],
+    'view_activity_logs' => ['activity-logs.index'],
+];
+
+foreach ($permissionMap as $permission => $routeNames) {
+    foreach ($routeNames as $routeName) {
+        $route = Route::getRoutes()->getByName($routeName);
+
+        if ($route) {
+            $route->middleware('permission:' . $permission);
+        }
+    }
+}
+
+// Student conversion requires both application management and student creation.
+$convertRoute = Route::getRoutes()->getByName('applications.convert-to-student');
+
+if ($convertRoute) {
+    $convertRoute->middleware('permission:manage_applications');
+    $convertRoute->middleware('permission:create_students');
+}
+
+$userRoleEditRoute = Route::getRoutes()->getByName('user-roles.edit');
+
+if ($userRoleEditRoute) {
+    $userRoleEditRoute->middleware('permission:assign_roles');
+}
+
+// Logout requires an authenticated user.
+$logoutRoute = Route::getRoutes()->getByName('logout');
+
+if ($logoutRoute) {
+    $logoutRoute->middleware('auth');
+}

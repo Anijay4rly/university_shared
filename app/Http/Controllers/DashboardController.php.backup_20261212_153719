@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use App\Models\User;
+use App\Models\Student;
+use App\Models\Worker;
+use App\Models\Application;
+use App\Models\Programme;
+use App\Models\Course;
+use App\Models\Department;
+use App\Models\Result;
+use App\Models\Payment;
+
+class DashboardController extends Controller
+{
+    public function __invoke(Request $request)
+    {
+        $user = $request->user();
+        $user->loadMissing('roles');
+
+        $roleSlug = $user->roles
+            ->pluck('slug')
+            ->first(fn ($slug) => $slug === 'principal_rector');
+
+        if ($roleSlug === 'principal_rector') {
+            return view('dashboard.principal', $this->principalData() + [
+                'roleName' => 'Principal / Rector',
+            ]);
+        }
+
+        $role = $user->roles->first();
+        $roleSlug = $role?->slug;
+        $roleName = $role?->name;
+
+        $data = ['roleName' => $roleName];
+
+        $data += match ($roleSlug) {
+            'super_admin', 'department_head' => $this->adminData(),
+            'admin_staff' => $this->admissionData(),
+            'student', 'applicant' => $this->applicantData($user),
+            default => [],
+        };
+
+        return view('dashboard', $data);
+    }
+
+    private function principalData(): array
+    {
+        return [
+            'stats' => [
+                'students' => $this->count(Student::class),
+                'workers' => $this->count(Worker::class),
+                'applications' => $this->count(Application::class),
+                'pending' => rescue(
+                    fn () => Application::where('status', 'pending')->count(),
+                    0,
+                    false
+                ),
+                'departments' => $this->count(Department::class),
+                'programmes' => $this->count(Programme::class),
+                'courses' => $this->count(Course::class),
+                'results' => $this->count(Result::class),
+                'payments' => $this->count(Payment::class),
+                'users' => $this->count(User::class),
+            ],
+        ];
+    }
+
+    private function adminData(): array
+    {
+        return [
+            'stats' => [
+                'students' => $this->count(Student::class),
+                'workers' => $this->count(Worker::class),
+                'courses' => $this->count(Course::class),
+                'applications' => $this->count(Application::class),
+                'departments' => $this->count(Department::class),
+                'programmes' => $this->count(Programme::class),
+                'users' => $this->count(User::class),
+                'pending' => rescue(fn () => Application::where('status', 'pending')->count(), 0, false),
+            ],
+            'applicationsByMonth' => $this->applicationsByMonth(),
+            'recentApplications' => rescue(fn () => Application::latest()->take(6)->get(), collect(), false),
+            'topDepartments' => rescue(
+                fn () => Department::withCount('students')->orderByDesc('students_count')->take(5)->get(),
+                collect(),
+                false
+            ),
+        ];
+    }
+
+    private function admissionData(): array
+    {
+        $byStatus = rescue(
+            fn () => Application::selectRaw('status, count(*) as total')
+                ->groupBy('status')->pluck('total', 'status'),
+            collect(),
+            false
+        );
+
+        return [
+            'appStats' => [
+                'total' => (int) $byStatus->sum(),
+                'pending' => (int) ($byStatus['pending'] ?? 0),
+                'approved' => (int) ($byStatus['approved'] ?? 0),
+                'rejected' => (int) ($byStatus['rejected'] ?? 0),
+                'today' => rescue(fn () => Application::whereDate('created_at', today())->count(), 0, false),
+            ],
+            'pendingApplications' => rescue(
+                fn () => Application::where('status', 'pending')->oldest()->take(8)->get(),
+                collect(),
+                false
+            ),
+            'applicationsByMonth' => $this->applicationsByMonth(),
+        ];
+    }
+
+    private function applicantData($user): array
+    {
+        return [
+            'application' => rescue(
+                fn () => Application::where('email', $user->email)->latest()->first(),
+                null,
+                false
+            ),
+        ];
+    }
+
+    private function count(string $model): int
+    {
+        return class_exists($model)
+            ? rescue(fn () => $model::count(), 0, false)
+            : 0;
+    }
+
+    private function applicationsByMonth(): array
+    {
+        $months = collect(range(5, 0))->mapWithKeys(fn ($i) => [
+            now()->startOfMonth()->subMonths($i)->format('Y-m') => 0,
+        ]);
+
+        $counts = rescue(
+            fn () => Application::where('created_at', '>=', now()->startOfMonth()->subMonths(5))
+                ->get(['created_at'])
+                ->groupBy(fn ($a) => $a->created_at->format('Y-m'))
+                ->map->count(),
+            collect(),
+            false
+        );
+
+        return $months->merge($counts)
+            ->mapWithKeys(fn ($total, $ym) => [
+                Carbon::createFromFormat('Y-m', $ym)->format('M') => $total,
+            ])
+            ->all();
+    }
+}

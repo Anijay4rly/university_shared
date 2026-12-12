@@ -1,93 +1,227 @@
 @extends('layouts.app')
 
 @php
-    $title = 'Permission Details | ' . config('app.name', 'Laravel');
+    $permSlug = $permission->name ?? 'Permission';
+    $permLabel = $permission->title ?? ucwords(str_replace(['_', '-'], ' ', $permSlug));
+    $title = $permLabel . ' | ' . config('app.name', 'Laravel');
+    $assignedRoles = ($permission->roles ?? collect())->sortBy('name')->values();
+    $slugLower = strtolower((string) $permSlug);
+    $permIcon = match (true) {
+        str_contains($slugLower, 'dashboard') => 'fa-tachometer-alt',
+        str_contains($slugLower, 'payment') => 'fa-money-bill-wave',
+        str_contains($slugLower, 'finance') => 'fa-coins',
+        str_contains($slugLower, 'report') => 'fa-chart-line',
+        str_contains($slugLower, 'procurement') => 'fa-boxes',
+        str_contains($slugLower, 'result') => 'fa-graduation-cap',
+        str_contains($slugLower, 'role') => 'fa-user-tag',
+        str_contains($slugLower, 'permission') => 'fa-lock',
+        str_contains($slugLower, 'setting') => 'fa-cog',
+        default => 'fa-key',
+    };
 @endphp
 
 @section('content')
+    <style>
+        .perm-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            margin-bottom: 18px;
+        }
+        .perm-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .perm-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .perm-meta-box {
+            padding: 12px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+        .perm-roles-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .perm-role-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+        .perm-role-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .perm-icon-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .perm-code-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 9px;
+            border-radius: 7px;
+            background: #e0e7ff;
+            color: #1e3a8a;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            white-space: nowrap;
+        }
+        @media (max-width: 900px) {
+            .perm-meta-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 860px) {
+            .perm-roles-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+
     <div class="section-header">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-                <h1 class="section-title">Permission Details</h1>
-                <p class="section-subtitle">Permissions assigned to {{ $permission->name }}.</p>
+                <h1 class="section-title flex items-center gap-2">
+                    <i class="fas {{ $permIcon }} text-brand-600"></i>
+                    <span>{{ $permLabel }}</span>
+                </h1>
+                <p class="section-subtitle flex flex-wrap items-center gap-3 mt-1">
+                    <span class="inline-flex items-center gap-1.5">
+                        <i class="fas fa-tag text-slate-400"></i>
+                        <span>{{ $permSlug }}</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <i class="fas fa-user-shield text-slate-400"></i>
+                        <span>{{ $assignedRoles->count() }} Assigned Roles</span>
+                    </span>
+                </p>
             </div>
-            <a href="{{ route('permissions.index') }}" class="btn-secondary">
-                <span>←</span> Back to Permissions
-            </a>
+
+            <div class="flex flex-wrap items-center gap-2">
+                @if (\Illuminate\Support\Facades\Route::has('permissions.index'))
+                    <a href="{{ route('permissions.index') }}" class="btn-secondary" style="text-decoration:none;">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>All Permissions</span>
+                    </a>
+                @endif
+
+                @if (\Illuminate\Support\Facades\Route::has('permissions.edit'))
+                    <a href="{{ route('permissions.edit', $permission) }}" class="btn-primary" style="text-decoration:none;">
+                        <i class="fas fa-edit"></i>
+                        <span>Edit Permission</span>
+                    </a>
+                @endif
+            </div>
         </div>
     </div>
 
-    <div class="max-w-4xl">
-        <div class="card-section mb-8">
-            <div class="flex items-center gap-4 mb-6">
-                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-900 text-white flex items-center justify-center font-bold text-2xl shadow-lg shadow-brand-600/30">
-                    {{ strtoupper(substr($permission->name, 0, 1)) }}
+    <div class="perm-card">
+        <div class="perm-head">
+            <h2 class="text-base font-bold text-ink flex items-center gap-2 m-0">
+                <i class="fas fa-info-circle text-brand-600"></i>
+                <span>Permission Details</span>
+            </h2>
+        </div>
+
+        <div class="perm-meta-grid">
+            <div class="perm-meta-box">
+                <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                    <i class="fas fa-font"></i>
+                    <span>Display Name</span>
                 </div>
-                <div>
-                    <h2 class="text-2xl font-bold text-ink">{{ $permission->name }}</h2>
-                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Slug: <span class="text-ink font-medium">{{ $permission->slug }}</span></p>
-                    <p class="text-sm text-slate-500">Created {{ $permission->created_at->format('F d, Y') }}</p>
+                <div class="font-semibold text-ink text-sm mt-1">{{ $permLabel }}</div>
+            </div>
+
+            <div class="perm-meta-box">
+                <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                    <i class="fas fa-code"></i>
+                    <span>Permission Key</span>
+                </div>
+                <div class="mt-1">
+                    <span class="perm-code-badge">
+                        <i class="fas fa-key"></i>
+                        <span>{{ $permSlug }}</span>
+                    </span>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="p-4 rounded-xl bg-brand-50 border border-brand-100">
-                    <p class="text-xs font-semibold text-brand-600 uppercase tracking-wider mb-1">Roles</p>
-                    <p class="text-2xl font-bold text-ink">{{ $permission->roles->count() }}</p>
+            <div class="perm-meta-box">
+                <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Created Date</span>
                 </div>
-                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Created</p>
-                    <p class="text-sm text-slate-600">{{ $permission->created_at->format('F d, Y') }}</p>
+                <div class="font-semibold text-ink text-sm mt-1">
+                    {{ $permission->created_at?->format('F d, Y') ?? '-' }}
                 </div>
             </div>
         </div>
+    </div>
 
-        <div class="card-section mb-8">
-            <div class="flex items-center justify-between mb-6">
-                <h3 class="text-lg font-bold text-ink">Assigned Roles</h3>
-                <a href="{{ route('permissions.edit', $permission) }}" class="text-sm text-brand-600 font-medium hover:text-brand-700 transition-colors">
-                    Edit Permission
-                </a>
-            </div>
+    <div class="perm-card">
+        <div class="perm-head">
+            <h2 class="text-base font-bold text-ink flex items-center gap-2 m-0">
+                <i class="fas fa-user-shield text-brand-600"></i>
+                <span>Assigned Roles ({{ $assignedRoles->count() }})</span>
+            </h2>
+        </div>
 
-            @if ($permission->roles->isNotEmpty())
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    @foreach ($permission->roles as $role)
-                        <div class="p-4 rounded-xl bg-brand-50 border border-brand-100 flex items-center gap-3 group hover:border-brand-300 transition-colors">
-                            <div class="w-8 h-8 rounded-lg bg-brand-100 flex items-center justify-center text-brand-600 flex-shrink-0">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 008 0z" /></svg>
-                            </div>
+        @if ($assignedRoles->count() > 0)
+            <div class="perm-roles-grid">
+                @foreach ($assignedRoles as $assignedRole)
+                    <div class="perm-role-item">
+                        <div class="perm-role-left">
+                            <span class="perm-icon-box">
+                                <i class="fas fa-user-tag"></i>
+                            </span>
                             <div>
-                                <p class="text-sm font-semibold text-ink">{{ $role->name }}</p>
-                                <p class="text-xs text-brand-600 font-medium">{{ $role->slug }}</p>
+                                <div class="font-semibold text-ink text-sm">{{ $assignedRole->name }}</div>
+                                <div class="text-xs text-emerald-700 flex items-center gap-1 mt-0.5">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Has Permission</span>
+                                </div>
                             </div>
                         </div>
-                    @endforeach
-                </div>
-            @else
-                <div class="p-10 text-center rounded-xl bg-slate-50 border border-slate-200">
-                    <svg class="mx-auto h-8 w-8 text-slate-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
-                    <p class="text-sm text-slate-500">No roles assigned.</p>
-                </div>
-            @endif
-        </div>
 
-        <div class="card-section">
-            <h3 class="text-lg font-bold text-ink mb-5">Permission Actions</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <a href="{{ route('permissions.edit', $permission) }}" class="flex items-center justify-center gap-2 px-5 py-3 border border-slate-200 text-slate-600 font-medium rounded-xl text-sm hover:bg-slate-50 hover:text-brand-600 transition-colors">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2-5 2z" /></svg>
-                    Edit Permission
-                </a>
-                <form method="POST" action="{{ route('permissions.destroy', $permission) }}" onsubmit="return confirm('Are you sure you want to delete this permission? This cannot be undone.')" class="flex flex-col items-center justify-center gap-2">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="w-full px-5 py-3 border border-red-200 text-red-600 font-medium rounded-xl text-sm hover:bg-red-50 hover:text-red-700 transition-colors text-center">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                        Delete Permission
-                    </button>
-                </form>
+                        @if (\Illuminate\Support\Facades\Route::has('roles.show'))
+                            <a href="{{ route('roles.show', $assignedRole) }}" class="btn-secondary" style="text-decoration:none;">
+                                <i class="fas fa-eye"></i>
+                                <span>View Role</span>
+                            </a>
+                        @endif
+                    </div>
+                @endforeach
             </div>
-        </div>
+        @else
+            <div class="py-6 text-slate-500 flex items-center gap-2">
+                <i class="fas fa-info-circle"></i>
+                <span>No roles are assigned to this permission yet.</span>
+            </div>
+        @endif
     </div>
 @endsection

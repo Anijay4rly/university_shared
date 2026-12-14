@@ -33,9 +33,6 @@
         'Academic records' => [
             $link('Results', 'results.index', 'results'),
         ],
-        'Access control' => [
-            $link('Access Control', 'users.index', 'users'),
-        ],
         'Configuration' => [
             [
                 'label' => 'Configuration',
@@ -51,6 +48,7 @@
                     $link('Education Levels', 'education-levels.index'),
                     $link('Grades', 'grades.index'),
                     $link('Integrations', 'integrations.index'),
+                    $link('Access Control', 'users.index', 'users'),
                 ],
             ],
         ],

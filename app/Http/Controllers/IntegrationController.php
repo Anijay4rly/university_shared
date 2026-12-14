@@ -82,7 +82,7 @@ class IntegrationController extends Controller
      */
     public function edit(Integration $integration)
     {
-        return view('integrations.edit', compact('integration', ['types' => Integration::TYPES]));
+        return view('integrations.edit', ['integration' => $integration, 'types' => Integration::TYPES]);
     }
 
     /**

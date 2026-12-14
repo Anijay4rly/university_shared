@@ -32,6 +32,19 @@ class ApplicationController extends Controller
     }
 
     /**
+     * Show the currently authenticated user's own applications.
+     */
+    public function me(Request $request)
+    {
+        $applications = Application::where('user_id', auth()->id())
+            ->latest()
+            ->paginate(10)
+            ->appends($request->only('search', 'status'));
+
+        return view('applications.me', compact('applications'));
+    }
+
+    /**
      * Show the form for creating a new resource.
      */
     public function create()

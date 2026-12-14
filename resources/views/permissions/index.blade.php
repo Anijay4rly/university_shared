@@ -5,7 +5,6 @@
 @endphp
 
 @section('content')
-    @include('access-control.tabs', ['currentTab' => 'permissions'])
 
     <div class="section-header">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">

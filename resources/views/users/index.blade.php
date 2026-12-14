@@ -5,25 +5,6 @@
 @endphp
 
 @section('content')
-    @include('access-control.tabs', ['currentTab' => 'users'])
-
-    <!-- Type filter tabs -->
-    <div class="mb-6">
-        <div class="flex items-center gap-1 p-1 bg-slate-100 rounded-xl w-fit">
-            <a href="{{ route('users.index', ['type' => 'all']) }}"
-               class="px-4 py-2 rounded-lg text-sm font-semibold transition-all {{ ($type ?? 'all') === 'all' ? 'bg-white text-ink shadow-sm' : 'text-slate-500 hover:text-ink' }}">
-                All Users <span class="ml-1 text-xs px-1.5 py-0.5 rounded-full {{ ($type ?? 'all') === 'all' ? 'bg-brand-100 text-brand-700' : 'bg-slate-200 text-slate-600' }}">{{ $counts['all'] ?? 0 }}</span>
-            </a>
-            <a href="{{ route('users.index', ['type' => 'students']) }}"
-               class="px-4 py-2 rounded-lg text-sm font-semibold transition-all {{ ($type ?? 'all') === 'students' ? 'bg-white text-ink shadow-sm' : 'text-slate-500 hover:text-ink' }}">
-                Students <span class="ml-1 text-xs px-1.5 py-0.5 rounded-full {{ ($type ?? 'all') === 'students' ? 'bg-brand-100 text-brand-700' : 'bg-slate-200 text-slate-600' }}">{{ $counts['students'] ?? 0 }}</span>
-            </a>
-            <a href="{{ route('users.index', ['type' => 'workers']) }}"
-               class="px-4 py-2 rounded-lg text-sm font-semibold transition-all {{ ($type ?? 'all') === 'workers' ? 'bg-white text-ink shadow-sm' : 'text-slate-500 hover:text-ink' }}">
-                Workers <span class="ml-1 text-xs px-1.5 py-0.5 rounded-full {{ ($type ?? 'all') === 'workers' ? 'bg-brand-100 text-brand-700' : 'bg-slate-200 text-slate-600' }}">{{ $counts['workers'] ?? 0 }}</span>
-            </a>
-        </div>
-    </div>
 
     <div class="section-header">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">

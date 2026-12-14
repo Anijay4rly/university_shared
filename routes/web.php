@@ -174,6 +174,7 @@ Route::middleware('auth')->group(function () {
     // Admin application management (auth required)
     Route::prefix('applications')->name('applications.')->group(function () {
         Route::get('/', [\App\Http\Controllers\ApplicationController::class, 'index'])->name('index');
+        Route::get('/me', [\App\Http\Controllers\ApplicationController::class, 'me'])->name('me');
         Route::get('/{application}', [\App\Http\Controllers\ApplicationController::class, 'show'])->name('show');
         Route::get('/{application}/download-document', [\App\Http\Controllers\ApplicationController::class, 'downloadDocument'])->name('download-document');
         Route::put('/{application}/status', [\App\Http\Controllers\ApplicationController::class, 'updateStatus'])->name('status');

@@ -46,33 +46,33 @@
 
                         <div class="space-y-4">
                             <div>
-                                <label for="year" class="block text-sm font-medium text-ink mb-1.5">Year <span class="text-red-500">*</span></label>
+                                <label for="year" class="form-label.5">Year <span class="text-red-500">*</span></label>
                                 <input type="text" name="year" id="year" required
                                     value="{{ old('year') }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all"
+                                    class="form-input w-full"
                                     placeholder="e.g. 2024/2025">
                                 @error('year')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div>
-                                <label for="start_date" class="block text-sm font-medium text-ink mb-1.5">Start Date <span class="text-red-500">*</span></label>
+                                <label for="start_date" class="form-label.5">Start Date <span class="text-red-500">*</span></label>
                                 <input type="date" name="start_date" id="start_date" required
                                     value="{{ old('start_date') }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">
+                                    class="form-input w-full">
                                 @error('start_date')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div>
-                                <label for="end_date" class="block text-sm font-medium text-ink mb-1.5">End Date <span class="text-red-500">*</span></label>
+                                <label for="end_date" class="form-label.5">End Date <span class="text-red-500">*</span></label>
                                 <input type="date" name="end_date" id="end_date" required
                                     value="{{ old('end_date') }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">
+                                    class="form-input w-full">
                                 @error('end_date')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
                         </div>

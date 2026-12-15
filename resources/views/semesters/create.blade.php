@@ -46,45 +46,45 @@
 
                         <div class="space-y-4">
                             <div>
-                                <label for="academic_year_id" class="block text-sm font-medium text-ink mb-1.5">Academic Year <span class="text-red-500">*</span></label>
+                                <label for="academic_year_id" class="form-label.5">Academic Year <span class="text-red-500">*</span></label>
                                 <select name="academic_year_id" id="academic_year_id" required
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">
+                                    class="form-input w-full">
                                     <option value="">Select academic year</option>
                                     @foreach ($years as $year)
                                         <option value="{{ $year->id }}">{{ $year->year }}</option>
                                     @endforeach
                                 </select>
                                 @error('academic_year_id')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div>
-                                <label for="name" class="block text-sm font-medium text-ink mb-1.5">Semester Name <span class="text-red-500">*</span></label>
+                                <label for="name" class="form-label.5">Semester Name <span class="text-red-500">*</span></label>
                                 <input type="text" name="name" id="name" required
                                     value="{{ old('name') }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all"
+                                    class="form-input w-full"
                                     placeholder="e.g. First Semester">
                                 @error('name')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div>
-                                <label for="code" class="block text-sm font-medium text-ink mb-1.5">Code</label>
+                                <label for="code" class="form-label.5">Code</label>
                                 <input type="text" name="code" id="code"
                                     value="{{ old('code') }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all"
+                                    class="form-input w-full"
                                     placeholder="e.g. SEM1">
                                 @error('code')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div>
-                                <label for="description" class="block text-sm font-medium text-ink mb-1.5">Description</label>
+                                <label for="description" class="form-label.5">Description</label>
                                 <textarea name="description" id="description" rows="3"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">{{ old('description') }}</textarea>
+                                    class="form-input w-full">{{ old('description') }}</textarea>
                             </div>
                         </div>
                     </div>
@@ -104,35 +104,35 @@
 
                         <div class="space-y-4">
                             <div>
-                                <label for="semester_type" class="block text-sm font-medium text-ink mb-1.5">Semester Type <span class="text-red-500">*</span></label>
+                                <label for="semester_type" class="form-label.5">Semester Type <span class="text-red-500">*</span></label>
                                 <select name="semester_type" id="semester_type" required
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">
+                                    class="form-input w-full">
                                     <option value="first">First Semester</option>
                                     <option value="second">Second Semester</option>
                                     <option value="summer">Summer Semester</option>
                                 </select>
                                 @error('semester_type')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div>
-                                <label for="start_date" class="block text-sm font-medium text-ink mb-1.5">Start Date <span class="text-red-500">*</span></label>
+                                <label for="start_date" class="form-label.5">Start Date <span class="text-red-500">*</span></label>
                                 <input type="date" name="start_date" id="start_date" required
                                     value="{{ old('start_date') }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">
+                                    class="form-input w-full">
                                 @error('start_date')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div>
-                                <label for="end_date" class="block text-sm font-medium text-ink mb-1.5">End Date <span class="text-red-500">*</span></label>
+                                <label for="end_date" class="form-label.5">End Date <span class="text-red-500">*</span></label>
                                 <input type="date" name="end_date" id="end_date" required
                                     value="{{ old('end_date') }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">
+                                    class="form-input w-full">
                                 @error('end_date')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
                         </div>

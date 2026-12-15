@@ -1,0 +1,141 @@
+/*
+ * Shared form styles — used by the admin layout and standalone pages
+ * (login, public application form). Standalone pages may override
+ * --form-focus / --form-focus-ring to match their theme.
+ */
+:root {
+    --form-focus: #2563eb;
+    --form-focus-ring: rgba(37, 99, 235, .12);
+    --form-border: #e2e8f0;
+    --form-danger: #dc2626;
+}
+
+/* ---------- Inputs ---------- */
+.form-input {
+    width: 100%;
+    padding: .7rem 1rem;
+    background: #fff;
+    border: 1px solid var(--form-border);
+    border-radius: .75rem;
+    color: #0f172a;
+    font-size: .875rem;
+    line-height: 1.45;
+    outline: none;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+    transition: border-color .15s, box-shadow .15s;
+}
+.form-input::placeholder { color: #94a3b8; }
+.form-input:focus {
+    border-color: var(--form-focus);
+    box-shadow: 0 0 0 4px var(--form-focus-ring), 0 1px 2px rgba(15, 23, 42, .04);
+}
+.form-input:disabled {
+    background: #f8fafc;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+.form-input.is-invalid { border-color: var(--form-danger); }
+.form-input.is-invalid:focus { box-shadow: 0 0 0 4px rgba(220, 38, 38, .12); }
+
+/* Selects get a custom chevron */
+select.form-input {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right .8rem center;
+    background-size: 1rem;
+    cursor: pointer;
+}
+
+textarea.form-input {
+    resize: vertical;
+    line-height: 1.55;
+}
+
+/* ---------- Labels, hints, errors ---------- */
+.form-label {
+    display: block;
+    font-size: .875rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: .4rem;
+}
+.form-label .req { color: var(--form-danger); }
+.form-hint {
+    margin-top: .35rem;
+    font-size: .75rem;
+    color: #94a3b8;
+}
+.form-error {
+    margin-top: .35rem;
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--form-danger);
+}
+
+/* Section heading inside a form */
+.form-section-title {
+    font-size: .8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #64748b;
+    padding-bottom: .6rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid #eef2f7;
+}
+
+/* Bordered checkbox option card */
+.form-check {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: .9rem 1rem;
+    background: #fff;
+    border: 1px solid var(--form-border);
+    border-radius: .75rem;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+}
+.form-check:hover { border-color: #cbd5e1; background: #f8fafc; }
+.form-check input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+    margin-top: .15rem;
+    accent-color: var(--form-focus);
+    flex-shrink: 0;
+}
+.form-check .form-check-title { display: block; font-size: .875rem; font-weight: 600; color: #0f172a; }
+.form-check .form-check-desc { display: block; font-size: .75rem; color: #64748b; margin-top: .15rem; }
+
+/* ---------- Buttons ---------- */
+.btn-primary, .btn-secondary, .btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .65rem 1.15rem;
+    font-size: .875rem;
+    font-weight: 600;
+    border-radius: .75rem;
+    transition: all .15s;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.btn-primary { background: #2563eb; color: #fff; box-shadow: 0 6px 16px -6px rgba(37, 99, 235, .55); }
+.btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); }
+.btn-secondary { background: #fff; border: 1px solid #e2e8f0; color: #334155; }
+.btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+.btn-danger { background: #fff; border: 1px solid #fecaca; color: #dc2626; }
+.btn-danger:hover { background: #fef2f2; color: #b91c1c; }
+.btn-primary:focus-visible, .btn-secondary:focus-visible, .btn-danger:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, .2);
+}
+.btn-primary:disabled, .btn-secondary:disabled, .btn-danger:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    transform: none;
+}

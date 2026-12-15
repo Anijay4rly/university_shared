@@ -1,9 +1,9 @@
 @php
     $appName = config('app.name', 'Laravel');
 
-    $inputClass = 'w-full px-4 py-3.5 rounded-xl border bg-white placeholder-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none transition';
-    $selectClass = 'w-full px-4 py-3.5 rounded-xl border bg-white placeholder-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 outline-none transition';
-    $err = fn ($field) => $errors->has($field) ? 'border-red-400' : 'border-slate-200';
+    $inputClass = 'form-input w-full';
+    $selectClass = 'form-input w-full';
+    $err = fn ($field) => $errors->has($field) ? 'is-invalid' : '';
     $programmes = \App\Models\Programme::orderBy('name')->get();
     $levels = config('application.configuration.levels', []);
     $certRequiredLevels = config('application.configuration.certificate_required_levels', []);
@@ -21,6 +21,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/forms.css') }}">
+    <style>:root { --form-focus: #bd9949; --form-focus-ring: rgba(189, 153, 73, .35); }</style>
     <script>
         tailwind.config = {
             theme: {

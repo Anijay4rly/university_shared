@@ -14,6 +14,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/forms.css') }}">
+    <style>:root { --form-focus: #bd9949; --form-focus-ring: rgba(189, 153, 73, .35); }</style>
     <script>
         tailwind.config = {
             theme: {

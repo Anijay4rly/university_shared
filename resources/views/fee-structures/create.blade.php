@@ -18,7 +18,7 @@
         </div>
     </div>
 
-    <div class="stat-card mx-auto max-w-3xl">
+    <div class="stat-card mx-auto max-w-3xl p-6 sm:p-8">
         <form method="POST" action="{{ route('fee-structures.store') }}">
             @csrf
             @include('fee-structures._form')

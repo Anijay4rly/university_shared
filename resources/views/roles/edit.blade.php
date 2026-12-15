@@ -47,34 +47,34 @@
 
                         <div class="space-y-4">
                             <div>
-                                <label for="name" class="block text-sm font-medium text-ink mb-1.5">Role Name</label>
+                                <label for="name" class="form-label.5">Role Name</label>
                                 <input type="text" name="name" id="name" required
                                     value="{{ old('name', $role->name) }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all"
+                                    class="form-input w-full"
                                     placeholder="e.g. Administrator">
                                 @error('name')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div>
-                                <label for="slug" class="block text-sm font-medium text-ink mb-1.5">Slug</label>
+                                <label for="slug" class="form-label.5">Slug</label>
                                 <input type="text" name="slug" id="slug" required
                                     value="{{ old('slug', $role->slug) }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all"
+                                    class="form-input w-full"
                                     placeholder="e.g. administrator">
                                 <p class="mt-1 text-xs text-slate-400">URL-friendly identifier, lowercase and hyphenated.</p>
                                 @error('slug')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div>
-                                <label for="description" class="block text-sm font-medium text-ink mb-1.5">Description</label>
+                                <label for="description" class="form-label.5">Description</label>
                                 <textarea name="description" id="description" rows="4"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">{{ old('description', $role->description) }}</textarea>
+                                    class="form-input w-full">{{ old('description', $role->description) }}</textarea>
                                 @error('description')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
                         </div>

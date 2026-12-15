@@ -96,6 +96,7 @@
     </script>
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('css/forms.css') }}">
     <script>
         tailwind.config = {
             theme: {
@@ -140,30 +141,7 @@
         .section-title { font-size: 1.5rem; font-weight: 800; color: #0f172a; letter-spacing: -0.025em; line-height: 1.2; }
         .section-subtitle { color: #64748b; margin-top: .25rem; font-size: .875rem; }
 
-        .form-input {
-            width: 100%; padding: .7rem 1rem; background: #fff;
-            border: 1px solid #e2e8f0; border-radius: .75rem; color: #0f172a;
-            font-size: .875rem; outline: none; transition: border-color .15s, box-shadow .15s;
-        }
-        .form-input::placeholder { color: #94a3b8; }
-        .form-input:focus { border-color: #2563eb; box-shadow: 0 0 0 4px rgba(37,99,235,.1); }
-        .form-label { display: block; font-size: .875rem; font-weight: 600; color: #0f172a; margin-bottom: .4rem; }
-        .form-error { margin-top: .35rem; font-size: .75rem; color: #dc2626; }
-
-        .btn-primary, .btn-secondary, .btn-danger {
-            display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-            padding: .65rem 1.15rem; font-size: .875rem; font-weight: 600; border-radius: .75rem;
-            transition: all .15s; white-space: nowrap;
-        }
-        .btn-primary { background: #2563eb; color: #fff; box-shadow: 0 6px 16px -6px rgba(37,99,235,.55); }
-        .btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); }
-        .btn-secondary { background: #fff; border: 1px solid #e2e8f0; color: #334155; }
-        .btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
-        .btn-danger { background: #fff; border: 1px solid #fecaca; color: #dc2626; }
-        .btn-danger:hover { background: #fef2f2; color: #b91c1c; }
-        .btn-primary:focus-visible, .btn-secondary:focus-visible, .btn-danger:focus-visible {
-            outline: none; box-shadow: 0 0 0 4px rgba(37,99,235,.2);
-        }
+        /* Form styles live in public/css/forms.css */
 
         .badge {
             display: inline-flex; align-items: center; gap: .3rem;

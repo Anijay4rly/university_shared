@@ -25,7 +25,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label class="block text-sm font-medium text-ink mb-1">Education Level <span class="text-red-500">*</span></label>
+                    <label class="form-label">Education Level <span class="text-red-500">*</span></label>
                     <select name="education_level_id" required class="form-input w-full">
                         <option value="">Select level</option>
                         @php $levels = \App\Models\EducationLevel::orderBy('level')->get(); @endphp
@@ -36,34 +36,34 @@
                         @endforeach
                     </select>
                     @error('education_level_id')
-                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-ink mb-1">Grade <span class="text-red-500">*</span></label>
+                    <label class="form-label">Grade <span class="text-red-500">*</span></label>
                     <input type="text" name="grade" value="{{ old('grade', $grade->grade) }}" required
                         class="form-input w-full uppercase" placeholder="e.g. A, B+, C-">
                     @error('grade')
-                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-ink mb-1">Minimum Points <span class="text-red-500">*</span></label>
+                    <label class="form-label">Minimum Points <span class="text-red-500">*</span></label>
                     <input type="number" name="minimum_points" value="{{ old('minimum_points', $grade->minimum_points) }}" required step="0.01"
                         class="form-input w-full" placeholder="e.g. 70">
                     @error('minimum_points')
-                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-ink mb-1">Maximum Points <span class="text-red-500">*</span></label>
+                    <label class="form-label">Maximum Points <span class="text-red-500">*</span></label>
                     <input type="number" name="maximum_points" value="{{ old('maximum_points', $grade->maximum_points) }}" required step="0.01"
                         class="form-input w-full" placeholder="e.g. 100">
                     @error('maximum_points')
-                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
             </div>

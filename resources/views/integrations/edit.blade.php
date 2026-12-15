@@ -35,13 +35,13 @@
 
             <div class="space-y-6">
                 <div>
-                    <label class="block text-sm font-medium text-ink mb-1">Integration Name <span class="text-red-500">*</span></label>
+                    <label class="form-label">Integration Name <span class="text-red-500">*</span></label>
                     <input type="text" name="name" value="{{ old('name', $integration->name) }}" required
                            class="w-full form-input block w-full rounded-lg border-slate-300 focus:ring-brand-500 focus:border-brand-500 sm:text-sm">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-ink mb-1">Integration Type <span class="text-red-500">*</span></label>
+                    <label class="form-label">Integration Type <span class="text-red-500">*</span></label>
                     <select name="type" required class="w-full form-input block w-full rounded-lg border-slate-300 focus:ring-brand-500 focus:border-brand-500 sm:text-sm">
                         @foreach ($types as $key => $label)
                             <option value="{{ $key }}" {{ old('type', $integration->type) === $key ? 'selected' : '' }}>{{ $label }}</option>
@@ -50,27 +50,27 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-ink mb-1">Endpoint URL</label>
+                    <label class="form-label">Endpoint URL</label>
                     <input type="url" name="endpoint_url" value="{{ old('endpoint_url', $integration->endpoint_url) }}"
                            class="w-full form-input block w-full rounded-lg border-slate-300 focus:ring-brand-500 focus:border-brand-500 sm:text-sm">
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <label class="block text-sm font-medium text-ink mb-1">API Key</label>
+                        <label class="form-label">API Key</label>
                         <input type="text" name="api_key" value="{{ old('api_key', $integration->api_key) }}"
                                class="w-full form-input block w-full rounded-lg border-slate-300 focus:ring-brand-500 focus:border-brand-500 sm:text-sm">
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-ink mb-1">API Secret</label>
+                        <label class="form-label">API Secret</label>
                         <input type="password" name="api_secret" value="{{ old('api_secret', $integration->api_secret) }}"
                                class="w-full form-input block w-full rounded-lg border-slate-300 focus:ring-brand-500 focus:border-brand-500 sm:text-sm">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-ink mb-1">Configuration (JSON)</label>
+                    <label class="form-label">Configuration (JSON)</label>
                     <textarea name="config" rows="5"
                               class="w-full form-input block w-full rounded-lg border-slate-300 focus:ring-brand-500 focus:border-brand-500 sm:text-sm font-mono text-xs">{{ old('config', $integration->config ? json_encode($integration->config, JSON_PRETTY_PRINT) : '') }}</textarea>
                 </div>

@@ -47,33 +47,33 @@
 
                         <div class="space-y-4">
                             <div>
-                                <label for="name" class="block text-sm font-medium text-ink mb-1.5">Programme Name <span class="text-red-500">*</span></label>
+                                <label for="name" class="form-label.5">Programme Name <span class="text-red-500">*</span></label>
                                 <input type="text" name="name" id="name" required
                                     value="{{ old('name', $programme->name) }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all"
+                                    class="form-input w-full"
                                     placeholder="e.g. Computer Science">
                                 @error('name')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div>
-                                <label for="code" class="block text-sm font-medium text-ink mb-1.5">Code <span class="text-red-500">*</span></label>
+                                <label for="code" class="form-label.5">Code <span class="text-red-500">*</span></label>
                                 <input type="text" name="code" id="code" required
                                     value="{{ old('code', $programme->code) }}"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all uppercase"
+                                    class="form-input w-full uppercase"
                                     placeholder="e.g. CS">
                                 @error('code')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div>
-                                <label for="description" class="block text-sm font-medium text-ink mb-1.5">Description</label>
+                                <label for="description" class="form-label.5">Description</label>
                                 <textarea name="description" id="description" rows="4"
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">{{ old('description', $programme->description) }}</textarea>
+                                    class="form-input w-full">{{ old('description', $programme->description) }}</textarea>
                                 @error('description')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
                         </div>
@@ -94,9 +94,9 @@
 
                         <div class="space-y-4">
                             <div>
-                                <label for="department_id" class="block text-sm font-medium text-ink mb-1.5">Department <span class="text-red-500">*</span></label>
+                                <label for="department_id" class="form-label.5">Department <span class="text-red-500">*</span></label>
                                 <select name="department_id" id="department_id" required
-                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl text-ink placeholder-slate-400 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 outline-none transition-all">
+                                    class="form-input w-full">
                                     <option value="">Select a department</option>
                                     @foreach ($departments as $department)
                                         <option value="{{ $department->id }}" {{ old('department_id', $programme->department_id) == $department->id ? 'selected' : '' }}>
@@ -105,7 +105,7 @@
                                     @endforeach
                                 </select>
                                 @error('department_id')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="form-error">{{ $message }}</p>
                                 @enderror
                             </div>
                         </div>

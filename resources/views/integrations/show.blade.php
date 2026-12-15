@@ -85,17 +85,17 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-ink mb-1">Student ID <span class="text-red-500">*</span></label>
+                            <label class="form-label">Student ID <span class="text-red-500">*</span></label>
                             <input type="text" name="student_id" required value="{{ old('student_id') }}"
                                    class="w-full form-input block w-full rounded-lg border-slate-300 focus:ring-brand-500 focus:border-brand-500 sm:text-sm">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-ink mb-1">Semester ID <span class="text-red-500">*</span></label>
+                            <label class="form-label">Semester ID <span class="text-red-500">*</span></label>
                             <input type="text" name="semester_id" required value="{{ old('semester_id') }}"
                                    class="w-full form-input block w-full rounded-lg border-slate-300 focus:ring-brand-500 focus:border-brand-500 sm:text-sm">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-ink mb-1">Amount <span class="text-red-500">*</span></label>
+                            <label class="form-label">Amount <span class="text-red-500">*</span></label>
                             <input type="number" step="0.01" name="amount" required value="{{ old('amount') }}"
                                    class="w-full form-input block w-full rounded-lg border-slate-300 focus:ring-brand-500 focus:border-brand-500 sm:text-sm">
                         </div>

@@ -112,9 +112,6 @@ class ApplicationController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    /**
      * Whether the current user is a staff member who manages applications.
      */
     private function isApplicationStaff(): bool
@@ -256,6 +253,8 @@ class ApplicationController extends Controller
      */
     public function destroy(Application $application)
     {
+        abort_unless($this->isApplicationStaff(), 403);
+
         $application->delete();
 
         return redirect()->route('applications.index')

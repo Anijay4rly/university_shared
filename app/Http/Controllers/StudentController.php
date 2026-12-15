@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Department;
+use App\Models\Programme;
 use App\Models\Role;
 use App\Models\Student;
 use App\Models\User;
@@ -13,9 +15,16 @@ class StudentController extends Controller
     {
         $search = $request->input('search');
         $students = Student::with('user')
-            ->when($search, fn ($q) => $q->where('student_id', 'like', "%{$search}%")
-                ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")))
+            ->when($search, function ($q) use ($search) {
+                $q->where(function ($w) use ($search) {
+                    $w->where('student_id', 'like', "%{$search}%")
+                      ->orWhere('course', 'like', "%{$search}%")
+                      ->orWhere('department', 'like', "%{$search}%")
+                      ->orWhere('phone', 'like', "%{$search}%")
+                      ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")
+                          ->orWhere('email', 'like', "%{$search}%"));
+                });
+            })
             ->latest()->paginate(10)->appends(['search' => $search]);
         return view('students.index', compact('students', 'search'));
     }
@@ -24,7 +33,15 @@ class StudentController extends Controller
     {
         $users = User::whereDoesntHave('student')->get();
         $roles = Role::where('slug', 'student')->first();
-        return view('students.create', compact('users', 'roles'));
+
+        return view('students.create', [
+            'users'       => $users,
+            'roles'       => $roles,
+            'programmes'  => Programme::with('department')->orderBy('name')->get(),
+            'departments' => Department::orderBy('name')->get(),
+            'levels'      => collect(config('application.configuration.levels', [100, 200, 300, 400, 500]))->map(fn ($l) => (string) $l),
+            'studentId'   => 'STU-' . now()->year . '-' . str_pad(Student::count() + 1, 4, '0', STR_PAD_LEFT),
+        ]);
     }
 
     public function store(Request $request)
@@ -38,6 +55,8 @@ class StudentController extends Controller
             'phone' => ['nullable', 'string', 'max:50'],
             'address' => ['nullable', 'string'],
             'date_of_birth' => ['nullable', 'date'],
+            'next_of_kin' => ['nullable', 'string', 'max:255'],
+            'next_of_kin_phone' => ['nullable', 'string', 'max:50'],
         ]);
 
         $student = Student::create($request->all());
@@ -49,7 +68,7 @@ class StudentController extends Controller
             $user->roles()->attach($studentRole);
         }
 
-        return redirect()->route('students.index')
+        return redirect()->route('students.show', $student)
             ->with('success', 'Student created successfully.');
     }
 
@@ -63,7 +82,14 @@ class StudentController extends Controller
     {
         $student->load('user');
         $users = User::whereDoesntHave('student')->orWhere('id', $student->user_id)->get();
-        return view('students.edit', compact('student', 'users'));
+
+        return view('students.edit', [
+            'student'     => $student,
+            'users'       => $users,
+            'programmes'  => Programme::with('department')->orderBy('name')->get(),
+            'departments' => Department::orderBy('name')->get(),
+            'levels'      => collect(config('application.configuration.levels', [100, 200, 300, 400, 500]))->map(fn ($l) => (string) $l),
+        ]);
     }
 
     public function update(Request $request, Student $student)
@@ -77,11 +103,13 @@ class StudentController extends Controller
             'phone' => ['nullable', 'string', 'max:50'],
             'address' => ['nullable', 'string'],
             'date_of_birth' => ['nullable', 'date'],
+            'next_of_kin' => ['nullable', 'string', 'max:255'],
+            'next_of_kin_phone' => ['nullable', 'string', 'max:50'],
         ]);
 
         $student->update($request->all());
 
-        return redirect()->route('students.index')
+        return redirect()->route('students.show', $student)
             ->with('success', 'Student updated successfully.');
     }
 

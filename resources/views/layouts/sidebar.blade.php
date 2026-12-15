@@ -31,6 +31,7 @@
             $link('Applications', 'applications.index', 'applications'),
         ],
         'Academic records' => [
+            $link('Students', 'students.index', 'students'),
             $link('Results', 'results.index', 'results'),
         ],
         'Configuration' => [

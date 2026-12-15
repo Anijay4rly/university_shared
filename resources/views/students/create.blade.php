@@ -61,7 +61,7 @@
                 <div class="space-y-2">
                     <label for="student_id" class="form-label">Student ID</label>
                     <input type="text" name="student_id" id="student_id" required
-                        value="{{ old('student_id') }}"
+                        value="{{ old('student_id', $studentId ?? '') }}"
                         class="form-input {{ $errors->has('student_id') ? 'border-red-400' : '' }}"
                         placeholder="e.g. STU2024001">
                     @error('student_id')
@@ -70,11 +70,24 @@
                 </div>
 
                 <div class="space-y-2">
-                    <label for="course" class="form-label">Course</label>
-                    <input type="text" name="course" id="course" required
-                        value="{{ old('course') }}"
-                        class="form-input {{ $errors->has('course') ? 'border-red-400' : '' }}"
-                        placeholder="e.g. Computer Science">
+                    <label for="course" class="form-label">Course / Programme</label>
+                    @if (($programmes ?? collect())->isNotEmpty())
+                        <select name="course" id="course" required
+                            class="form-input {{ $errors->has('course') ? 'is-invalid' : '' }}">
+                            <option value="">Select programme</option>
+                            @if (old('course') && !in_array(old('course'), $programmes->pluck('name')->all()))
+                                <option value="{{ old('course') }}" selected>{{ old('course') }}</option>
+                            @endif
+                            @foreach ($programmes as $programme)
+                                <option value="{{ $programme->name }}" {{ old('course') === $programme->name ? 'selected' : '' }}>{{ $programme->name }}</option>
+                            @endforeach
+                        </select>
+                    @else
+                        <input type="text" name="course" id="course" required
+                            value="{{ old('course') }}"
+                            class="form-input {{ $errors->has('course') ? 'is-invalid' : '' }}"
+                            placeholder="e.g. Computer Science">
+                    @endif
                     @error('course')
                         <p class="form-error">{{ $message }}</p>
                     @enderror
@@ -82,10 +95,13 @@
 
                 <div class="space-y-2">
                     <label for="level" class="form-label">Level</label>
-                    <input type="text" name="level" id="level" required
-                        value="{{ old('level') }}"
-                        class="form-input {{ $errors->has('level') ? 'border-red-400' : '' }}"
-                        placeholder="e.g. 100, 200, 300">
+                    <select name="level" id="level" required
+                        class="form-input {{ $errors->has('level') ? 'is-invalid' : '' }}">
+                        <option value="">Select level</option>
+                        @foreach (($levels ?? collect(['100', '200', '300', '400', '500'])) as $level)
+                            <option value="{{ $level }}" {{ (string) old('level') === (string) $level ? 'selected' : '' }}>{{ $level }}</option>
+                        @endforeach
+                    </select>
                     @error('level')
                         <p class="form-error">{{ $message }}</p>
                     @enderror
@@ -93,10 +109,16 @@
 
                 <div class="space-y-2">
                     <label for="department" class="form-label">Department</label>
-                    <input type="text" name="department" id="department"
-                        value="{{ old('department') }}"
-                        class="form-input {{ $errors->has('department') ? 'border-red-400' : '' }}"
-                        placeholder="e.g. Engineering">
+                    <select name="department" id="department"
+                        class="form-input {{ $errors->has('department') ? 'is-invalid' : '' }}">
+                        <option value="">— None —</option>
+                        @if (old('department') && !in_array(old('department'), ($departments ?? collect())->pluck('name')->all()))
+                            <option value="{{ old('department') }}" selected>{{ old('department') }}</option>
+                        @endif
+                        @foreach (($departments ?? collect()) as $department)
+                            <option value="{{ $department->name }}" {{ old('department') === $department->name ? 'selected' : '' }}>{{ $department->name }}</option>
+                        @endforeach
+                    </select>
                     @error('department')
                         <p class="form-error">{{ $message }}</p>
                     @enderror

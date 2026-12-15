@@ -19,84 +19,58 @@
         </div>
     </div>
 
-    <div class="max-w-4xl mx-auto">
-        <form method="POST" action="{{ route('grades.store') }}" class="space-y-6">
+    <div class="stat-card mx-auto max-w-3xl p-6 sm:p-8">
+        <form method="POST" action="{{ route('grades.store') }}">
             @csrf
 
-            <!-- Education Level + Grade -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="form-field">
-                    <label class="field-label">Education Level <span class="text-red-500">*</span></label>
-                    <select name="education_level_id" required class="form-input w-full">
+            <h3 class="form-section-title">Grade Details</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label for="education_level_id" class="form-label">Education Level <span class="req">*</span></label>
+                    <select id="education_level_id" name="education_level_id" required class="form-input {{ $errors->has('education_level_id') ? 'is-invalid' : '' }}">
                         <option value="">Select education level</option>
                         @foreach ($levels as $level)
-                            <option value="{{ $level->id }}">{{ $level->name }} ({{ $level->code }})</option>
+                            <option value="{{ $level->id }}" {{ (int) old('education_level_id') === $level->id ? 'selected' : '' }}>{{ $level->name }} ({{ $level->code }})</option>
                         @endforeach
                     </select>
                     @error('education_level_id')
-                        <p class="field-error">{{ $message }}</p>
+                        <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="form-field">
-                    <label class="field-label">Grade <span class="text-red-500">*</span></label>
-                    <input type="text" name="grade" value="{{ old('grade') }}" required
-                        class="form-input w-full uppercase" placeholder="e.g. A, B+, C-">
+                <div>
+                    <label for="grade" class="form-label">Grade <span class="req">*</span></label>
+                    <input type="text" id="grade" name="grade" value="{{ old('grade') }}" required maxlength="10"
+                        class="form-input uppercase {{ $errors->has('grade') ? 'is-invalid' : '' }}" placeholder="e.g. A, B+, C-">
                     @error('grade')
-                        <p class="field-error">{{ $message }}</p>
+                        <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
-            </div>
 
-            <!-- Points range -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="form-field">
-                    <label class="field-label">Minimum Points <span class="text-red-500">*</span></label>
-                    <input type="number" name="minimum_points" value="{{ old('minimum_points') }}" required step="0.01"
-                        class="form-input w-full" placeholder="e.g. 70">
+                <div>
+                    <label for="minimum_points" class="form-label">Minimum Points <span class="req">*</span></label>
+                    <input type="number" id="minimum_points" name="minimum_points" value="{{ old('minimum_points') }}" required min="0" max="100" step="0.01"
+                        class="form-input {{ $errors->has('minimum_points') ? 'is-invalid' : '' }}" placeholder="e.g. 70">
                     @error('minimum_points')
-                        <p class="field-error">{{ $message }}</p>
+                        <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="form-field">
-                    <label class="field-label">Maximum Points <span class="text-red-500">*</span></label>
-                    <input type="number" name="maximum_points" value="{{ old('maximum_points') }}" required step="0.01"
-                        class="form-input w-full" placeholder="e.g. 100">
+                <div>
+                    <label for="maximum_points" class="form-label">Maximum Points <span class="req">*</span></label>
+                    <input type="number" id="maximum_points" name="maximum_points" value="{{ old('maximum_points') }}" required min="0" max="100" step="0.01"
+                        class="form-input {{ $errors->has('maximum_points') ? 'is-invalid' : '' }}" placeholder="e.g. 100">
+                    <p class="form-hint">Inclusive range, e.g. 70–100 for grade A.</p>
                     @error('maximum_points')
-                        <p class="field-error">{{ $message }}</p>
+                        <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
 
-            <div class="pt-4 flex justify-end">
-                <button type="submit" class="btn-primary px-8 py-3">Create Grade</button>
+            <div class="flex items-center justify-end gap-3 mt-8 pt-6 border-t border-slate-100">
+                <a href="{{ route('grades.index') }}" class="btn-secondary">Cancel</a>
+                <button type="submit" class="btn-primary">Create Grade</button>
             </div>
         </form>
     </div>
 @endsection
-
-@push('styles')
-<style>
-    .form-field { display: flex; flex-direction: column; gap: 0.5rem; }
-    .field-label { font-size: 0.875rem; font-weight: 600; color: #374151; }
-    .field-label span { color: #dc2626; font-weight: 600; }
-    .form-input {
-        width: 100%;
-        padding: 0.625rem 0.875rem;
-        border: 1px solid #d1d5db;
-        border-radius: 0.625rem;
-        font-size: 0.9375rem;
-        color: #111827;
-        background: #fff;
-        outline: none;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .form-input:focus {
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px color-mix(in srgb, #2563eb 15%, transparent);
-    }
-    .form-input::placeholder { color: #9ca3af; }
-    .field-error { font-size: 0.75rem; color: #dc2626; margin-top: 0.25rem; }
-</style>
-@endpush

@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
             ResultSeeder::class,
             ApplicationSeeder::class,
             FeeStructureSeeder::class,
+            PackageSeeder::class,
             IntegrationSeeder::class,
         ]);
     }

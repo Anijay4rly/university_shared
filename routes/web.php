@@ -206,6 +206,31 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{feeStructure}', [\App\Http\Controllers\FeeStructureController::class, 'destroy'])->name('destroy');
     });
 
+    // SaaS packages (auth required)
+    Route::prefix('packages')->name('packages.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\PackageController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\PackageController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\PackageController::class, 'store'])->name('store');
+        Route::get('/{package}', [\App\Http\Controllers\PackageController::class, 'show'])->name('show');
+        Route::get('/{package}/edit', [\App\Http\Controllers\PackageController::class, 'edit'])->name('edit');
+        Route::put('/{package}', [\App\Http\Controllers\PackageController::class, 'update'])->name('update');
+        Route::delete('/{package}', [\App\Http\Controllers\PackageController::class, 'destroy'])->name('destroy');
+    });
+
+    // SaaS subscriptions + subscription payments (auth required)
+    Route::prefix('subscriptions')->name('subscriptions.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\SubscriptionController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\SubscriptionController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\SubscriptionController::class, 'store'])->name('store');
+        Route::get('/{subscription}', [\App\Http\Controllers\SubscriptionController::class, 'show'])->name('show');
+        Route::get('/{subscription}/edit', [\App\Http\Controllers\SubscriptionController::class, 'edit'])->name('edit');
+        Route::put('/{subscription}', [\App\Http\Controllers\SubscriptionController::class, 'update'])->name('update');
+        Route::delete('/{subscription}', [\App\Http\Controllers\SubscriptionController::class, 'destroy'])->name('destroy');
+        Route::post('/{subscription}/payments', [\App\Http\Controllers\SubscriptionPaymentController::class, 'store'])->name('payments.store');
+        Route::post('/{subscription}/payments/{payment}/complete', [\App\Http\Controllers\SubscriptionPaymentController::class, 'complete'])->name('payments.complete');
+        Route::delete('/{subscription}/payments/{payment}', [\App\Http\Controllers\SubscriptionPaymentController::class, 'destroy'])->name('payments.destroy');
+    });
+
     // Payments (auth required)
     Route::prefix('payments')->name('payments.')->group(function () {
         Route::get('/', [\App\Http\Controllers\PaymentController::class, 'index'])->name('index');

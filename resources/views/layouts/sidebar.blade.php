@@ -49,6 +49,8 @@
                     $link('Grades', 'grades.index'),
                     $link('Integrations', 'integrations.index'),
                     $link('Fee Structure', 'fee-structures.index'),
+                    $link('Packages', 'packages.index'),
+                    $link('Subscriptions', 'subscriptions.index'),
                     $link('Users', 'users.index', 'users'),
                     $link('Roles', 'roles.index', 'roles'),
                     $link('Permissions', 'permissions.index', 'permissions'),

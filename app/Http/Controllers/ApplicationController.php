@@ -114,8 +114,39 @@ class ApplicationController extends Controller
     /**
      * Display the specified resource.
      */
+    /**
+     * Whether the current user is a staff member who manages applications.
+     */
+    private function isApplicationStaff(): bool
+    {
+        $user = auth()->user();
+
+        return $user && $user->roles->contains(fn ($r) => in_array($r->name, ['Super Admin', 'Administrative Staff', 'Department Head']));
+    }
+
+    /**
+     * An application page may be viewed only by its owner (the applicant)
+     * or by staff who manage applications.
+     */
+    private function canViewApplication(Application $application): bool
+    {
+        $user = auth()->user();
+
+        if (!$user) {
+            return false;
+        }
+
+        if ($application->user_id && (int) $application->user_id === (int) $user->id) {
+            return true;
+        }
+
+        return $this->isApplicationStaff();
+    }
+
     public function show(Application $application)
     {
+        abort_unless($this->canViewApplication($application), 403);
+
         $application->load('user');
         return view('applications.show', compact('application'));
     }
@@ -125,11 +156,7 @@ class ApplicationController extends Controller
      */
     public function downloadDocument(Request $request, Application $application)
     {
-        $user = $request->user();
-        $isOwner = $user && $user->id === $application->user_id;
-        $isAdmin = $user && $user->roles->contains(fn ($r) => in_array($r->name, ['Super Admin', 'Administrative Staff', 'Department Head']));
-
-        if (!$isOwner && !$isAdmin) {
+        if (!$this->canViewApplication($application)) {
             abort(403);
         }
 
@@ -154,6 +181,8 @@ class ApplicationController extends Controller
      */
     public function updateStatus(Request $request, Application $application)
     {
+        abort_unless($this->isApplicationStaff(), 403);
+
         $request->validate([
             'status' => ['required', 'in:pending,under_review,accepted,rejected'],
             'admin_notes' => ['nullable', 'string'],
@@ -175,6 +204,8 @@ class ApplicationController extends Controller
      */
     public function convertToStudent(Request $request, Application $application)
     {
+        abort_unless($this->isApplicationStaff(), 403);
+
         if ($application->status !== 'accepted') {
             return back()->withErrors(['application' => 'Only accepted applications can be converted to students.']);
         }

@@ -35,6 +35,73 @@
         </div>
     @endif
 
+    @if ($errors->any())
+        <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-800 text-sm rounded-xl">
+            <ul class="list-disc list-inside space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <!-- Fetch results from an integration endpoint -->
+    <div class="card-section mb-6">
+        <div class="flex items-center gap-3 mb-1">
+            <div class="card-icon bg-brand-50 text-brand-600">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l3-3m0 0l-3-3m3 3H9" /></svg>
+            </div>
+            <h3 class="text-lg font-bold text-ink">Fetch Results from Endpoint</h3>
+        </div>
+        @if (($integrations ?? collect())->isEmpty())
+            <p class="form-hint">No exam-results integration configured yet. <a href="{{ route('integrations.index') }}" class="text-brand-600 font-medium hover:text-brand-700">Configure one</a> with an endpoint URL, then fetch results here.</p>
+        @else
+            <p class="form-hint mb-4">Pulls JSON results from the selected integration endpoint and inserts/updates them by student, semester and course code.</p>
+            <form method="POST" action="{{ route('results.fetch') }}">
+                @csrf
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                    <div>
+                        <label for="integration_id" class="form-label">Integration Endpoint</label>
+                        <select id="integration_id" name="integration_id" required class="form-input">
+                            <option value="">Select endpoint</option>
+                            @foreach ($integrations as $integration)
+                                <option value="{{ $integration->id }}" {{ empty($integration->endpoint_url) ? 'disabled' : '' }}>
+                                    {{ $integration->name }} — {{ \App\Models\Integration::TYPES[$integration->type] ?? $integration->type }}{{ empty($integration->endpoint_url) ? ' (no endpoint URL)' : '' }}{{ $integration->is_active ? '' : ' (inactive)' }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('integration_id')
+                            <p class="form-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label for="semester_id" class="form-label">Semester</label>
+                        <select id="semester_id" name="semester_id" required class="form-input">
+                            <option value="">Select semester</option>
+                            @foreach (($semesters ?? collect()) as $semester)
+                                <option value="{{ $semester->id }}" {{ (int) old('semester_id') === $semester->id ? 'selected' : '' }}>{{ $semester->academicYear?->year }} – {{ $semester->name }} ({{ ucfirst($semester->semester_type) }})</option>
+                            @endforeach
+                        </select>
+                        @error('semester_id')
+                            <p class="form-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label for="session" class="form-label">Session</label>
+                        <input type="text" id="session" name="session" value="{{ old('session', now()->format('Y')) }}" maxlength="50" class="form-input" placeholder="e.g. 2025/2026">
+                        @error('session')
+                            <p class="form-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <button type="submit" class="btn-primary w-full md:w-auto">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l3-3m0 0l-3-3m3 3H9" /></svg>
+                        Fetch Results
+                    </button>
+                </div>
+            </form>
+        @endif
+    </div>
+
     <div class="stat-card mb-6 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200">

@@ -90,6 +90,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [\App\Http\Controllers\ResultController::class, 'index'])->name('index');
         Route::get('/create', [\App\Http\Controllers\ResultController::class, 'create'])->name('create');
         Route::post('/', [\App\Http\Controllers\ResultController::class, 'store'])->name('store');
+        Route::post('/fetch', [\App\Http\Controllers\ResultController::class, 'fetchFromEndpoint'])->name('fetch');
         Route::get('/{result}', [\App\Http\Controllers\ResultController::class, 'show'])->name('show');
         Route::get('/{result}/edit', [\App\Http\Controllers\ResultController::class, 'edit'])->name('edit');
         Route::put('/{result}', [\App\Http\Controllers\ResultController::class, 'update'])->name('update');

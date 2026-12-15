@@ -117,6 +117,38 @@
                 @endif
             </div>
 
+            @if ($student)
+                <!-- Student Details (registered) -->
+                <div class="card-section">
+                    <div class="flex items-center justify-between mb-5">
+                        <h3 class="text-lg font-bold text-ink">Student Details</h3>
+                        <span class="badge badge-emerald">Registered</span>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Student ID</div>
+                            <div class="text-sm font-medium text-ink font-mono">{{ $student->student_id }}</div>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Course</div>
+                            <div class="text-sm font-medium text-ink">{{ $student->course ?? '—' }}</div>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Level</div>
+                            <div class="text-sm font-medium text-ink">{{ $student->level ?? '—' }}</div>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Department</div>
+                            <div class="text-sm font-medium text-ink">{{ $student->department ?? '—' }}</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="{{ route('applications.student-details', $application) }}" class="btn-primary">View Student Details</a>
+                        <a href="{{ route('students.show', $student) }}" class="btn-secondary">View Student Profile</a>
+                    </div>
+                </div>
+            @endif
+
             <!-- Admin Status Update Form -->
             <div class="card-section">
                 <h3 class="text-lg font-bold text-ink mb-4">Update Application Status</h3>
@@ -158,14 +190,19 @@
             <div class="card-section">
                 <h3 class="text-lg font-bold text-ink mb-4">Application Actions</h3>
                 <div class="space-y-3">
-                    @if ($application->status === 'accepted')
-                        <form method="POST" action="{{ route('applications.convert-to-student', $application) }}" onsubmit="return confirm('Register this applicant as a student? This creates a user account and student record.')" class="w-full">
-                            @csrf
-                            <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-brand-600 text-white font-medium rounded-xl hover:bg-brand-700 transition-colors text-center shadow-sm shadow-brand-600/20">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
-                                Register as Student
-                            </button>
-                        </form>
+                    @if ($student)
+                        <a href="{{ route('applications.student-details', $application) }}" class="btn-primary w-full">
+                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
+                            View Student Details
+                        </a>
+                        <a href="{{ route('students.show', $student) }}" class="btn-secondary w-full">View Student Profile</a>
+                    @elseif ($application->status === 'accepted' && $isStaff)
+                        <a href="{{ route('applications.student-registration', $application) }}" class="btn-primary w-full">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
+                            Register as Student
+                        </a>
+                    @elseif ($application->status === 'accepted')
+                        <p class="text-xs text-slate-400 text-center py-2">An admissions officer will register this applicant as a student.</p>
                     @else
                         <p class="text-xs text-slate-400 text-center py-2">Accept the application to enable registration as a student.</p>
                     @endif

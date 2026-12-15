@@ -25,6 +25,10 @@ class Student extends Model
         'next_of_kin_phone',
     ];
 
+    protected $casts = [
+        'date_of_birth' => 'date',
+    ];
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

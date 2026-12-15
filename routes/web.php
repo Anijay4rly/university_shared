@@ -179,6 +179,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/{application}/download-document', [\App\Http\Controllers\ApplicationController::class, 'downloadDocument'])->name('download-document');
         Route::put('/{application}/status', [\App\Http\Controllers\ApplicationController::class, 'updateStatus'])->name('status');
         Route::post('/{application}/convert-to-student', [\App\Http\Controllers\ApplicationController::class, 'convertToStudent'])->name('convert-to-student');
+        Route::get('/{application}/registration', [\App\Http\Controllers\ApplicationController::class, 'studentRegistration'])->name('student-registration');
+        Route::get('/{application}/student-details', [\App\Http\Controllers\ApplicationController::class, 'studentDetails'])->name('student-details');
         Route::delete('/{application}', [\App\Http\Controllers\ApplicationController::class, 'destroy'])->name('destroy');
     });
 

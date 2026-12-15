@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Application;
+use App\Models\Department;
+use App\Models\Programme;
 use App\Models\Role;
 use App\Models\Student;
 use App\Models\User;
@@ -144,8 +146,12 @@ class ApplicationController extends Controller
     {
         abort_unless($this->canViewApplication($application), 403);
 
-        $application->load('user');
-        return view('applications.show', compact('application'));
+        $application->load(['user', 'programme']);
+        return view('applications.show', [
+            'application' => $application,
+            'student'     => $this->registeredStudent($application),
+            'isStaff'     => $this->isApplicationStaff(),
+        ]);
     }
 
     /**
@@ -199,6 +205,79 @@ class ApplicationController extends Controller
      * Creates (or reuses) the user account, assigns the Student role,
      * and creates the Student record from the application data.
      */
+    /**
+     * The student record created from this application, if the applicant
+     * has already been registered as a student.
+     */
+    private function registeredStudent(Application $application): ?Student
+    {
+        if ($application->user_id) {
+            $student = Student::where('user_id', $application->user_id)->first();
+            if ($student) {
+                return $student;
+            }
+        }
+
+        $user = $application->user_id ? null : User::where('email', $application->email)->first();
+
+        return $user ? Student::where('user_id', $user->id)->first() : null;
+    }
+
+    /**
+     * Student registration form, pre-filled from the application.
+     */
+    public function studentRegistration(Application $application)
+    {
+        abort_unless($this->isApplicationStaff(), 403);
+
+        if ($this->registeredStudent($application)) {
+            return redirect()->route('applications.student-details', $application)
+                ->with('success', 'Applicant is already registered as a student.');
+        }
+
+        if ($application->status !== 'accepted') {
+            return redirect()->route('applications.show', $application)
+                ->withErrors(['application' => 'Only accepted applications can be registered as students.']);
+        }
+
+        $application->load(['user', 'programme.department']);
+
+        return view('applications.student-registration', [
+            'application'   => $application,
+            'programmes'    => Programme::with('department')->orderBy('name')->get(),
+            'departments'   => Department::orderBy('name')->get(),
+            'levels'        => collect(config('application.configuration.levels', [100, 200, 300, 400, 500]))->map(fn ($l) => (string) $l),
+            'studentId'     => 'STU-' . now()->year . '-' . str_pad(Student::count() + 1, 4, '0', STR_PAD_LEFT),
+        ]);
+    }
+
+    /**
+     * Student details page for an applicant registered from this application.
+     */
+    public function studentDetails(Application $application)
+    {
+        abort_unless($this->canViewApplication($application), 403);
+
+        $student = $this->registeredStudent($application);
+
+        if (!$student) {
+            if ($application->status === 'accepted' && $this->isApplicationStaff()) {
+                return redirect()->route('applications.student-registration', $application);
+            }
+
+            return back()->withErrors(['application' => 'This applicant has not been registered as a student yet.']);
+        }
+
+        $application->load(['programme.department', 'user.roles']);
+        $student->load(['user.roles']);
+        $student->loadCount('results');
+
+        return view('applications.student-details', [
+            'application' => $application,
+            'student'     => $student,
+        ]);
+    }
+
     public function convertToStudent(Request $request, Application $application)
     {
         abort_unless($this->isApplicationStaff(), 403);
@@ -207,19 +286,36 @@ class ApplicationController extends Controller
             return back()->withErrors(['application' => 'Only accepted applications can be converted to students.']);
         }
 
-        if (Student::where('user_id', $application->user_id)->exists()) {
-            return back()->withErrors(['application' => 'This applicant is already registered as a student.']);
+        $existingStudent = $this->registeredStudent($application);
+        if ($existingStudent) {
+            return redirect()->route('applications.student-details', $application)
+                ->with('success', 'Applicant is already registered as student ' . $existingStudent->student_id . '.');
         }
+
+        $data = $request->validate([
+            'student_id'      => ['nullable', 'string', 'max:50', 'unique:students,student_id'],
+            'course'          => ['nullable', 'string', 'max:255'],
+            'level'           => ['nullable', 'string', 'max:50'],
+            'department'      => ['nullable', 'string', 'max:255'],
+            'date_of_birth'   => ['nullable', 'date'],
+            'phone'           => ['nullable', 'string', 'max:50'],
+            'address'         => ['nullable', 'string', 'max:500'],
+            'next_of_kin'     => ['nullable', 'string', 'max:255'],
+            'next_of_kin_phone' => ['nullable', 'string', 'max:50'],
+            'name'            => ['nullable', 'string', 'max:255'],
+            'email'           => ['nullable', 'email', 'max:255'],
+            'password'        => ['nullable', 'string', 'min:8'],
+        ]);
 
         $user = $application->user;
         if (!$user) {
-            $user = User::where('email', $application->email)->first();
+            $user = User::where('email', $data['email'] ?? $application->email)->first();
         }
         if (!$user) {
             $user = User::create([
-                'name'     => trim($application->first_name . ' ' . $application->last_name),
-                'email'    => $application->email,
-                'password' => Hash::make(Str::random(16)),
+                'name'     => $data['name'] ?? trim($application->first_name . ' ' . $application->last_name),
+                'email'    => $data['email'] ?? $application->email,
+                'password' => !empty($data['password']) ? Hash::make($data['password']) : Hash::make(Str::random(16)),
             ]);
         }
 
@@ -232,14 +328,16 @@ class ApplicationController extends Controller
         $studentId = 'STU-' . now()->year . '-' . str_pad(Student::count() + 1, 4, '0', STR_PAD_LEFT);
 
         $student = Student::create([
-            'user_id'       => $user->id,
-            'student_id'    => $studentId,
-            'course'        => $programme?->name ?? $application->level_applied ?? 'General',
-            'level'         => $application->level_applied ?? '100',
-            'department'    => $programme?->department?->name,
-            'date_of_birth' => $application->date_of_birth,
-            'phone'         => $application->phone,
-            'address'       => $application->address,
+            'user_id'           => $user->id,
+            'student_id'        => $data['student_id'] ?? $studentId,
+            'course'            => $data['course'] ?? $programme?->name ?? $application->level_applied ?? 'General',
+            'level'             => $data['level'] ?? $application->level_applied ?? '100',
+            'department'        => $data['department'] ?? $programme?->department?->name,
+            'date_of_birth'     => $data['date_of_birth'] ?? $application->date_of_birth,
+            'phone'             => $data['phone'] ?? $application->phone,
+            'address'           => $data['address'] ?? $application->address,
+            'next_of_kin'       => $data['next_of_kin'] ?? null,
+            'next_of_kin_phone' => $data['next_of_kin_phone'] ?? null,
         ]);
 
         $application->update(['user_id' => $user->id]);

@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
             WorkerSeeder::class,
             ResultSeeder::class,
             ApplicationSeeder::class,
+            FeeStructureSeeder::class,
             IntegrationSeeder::class,
         ]);
     }

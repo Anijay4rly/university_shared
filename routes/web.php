@@ -195,6 +195,17 @@ Route::middleware('auth')->group(function () {
         Route::post('/{integration}/test', [\App\Http\Controllers\IntegrationController::class, 'testConnection'])->name('test');
     });
 
+    // Fee structure management (auth required)
+    Route::prefix('fee-structures')->name('fee-structures.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\FeeStructureController::class, 'index'])->name('index');
+        Route::get('/create', [\App\Http\Controllers\FeeStructureController::class, 'create'])->name('create');
+        Route::post('/', [\App\Http\Controllers\FeeStructureController::class, 'store'])->name('store');
+        Route::get('/{feeStructure}', [\App\Http\Controllers\FeeStructureController::class, 'show'])->name('show');
+        Route::get('/{feeStructure}/edit', [\App\Http\Controllers\FeeStructureController::class, 'edit'])->name('edit');
+        Route::put('/{feeStructure}', [\App\Http\Controllers\FeeStructureController::class, 'update'])->name('update');
+        Route::delete('/{feeStructure}', [\App\Http\Controllers\FeeStructureController::class, 'destroy'])->name('destroy');
+    });
+
     // Payments (auth required)
     Route::prefix('payments')->name('payments.')->group(function () {
         Route::get('/', [\App\Http\Controllers\PaymentController::class, 'index'])->name('index');
